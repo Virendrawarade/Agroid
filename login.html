@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro[Aid] Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #a8e063, #56ab2f, #00c9ff);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .input-group .password-icon {
+            position: absolute;
+            right: 10px;
+            top: 35px;
+            cursor: pointer;
+            color: #2c3e50;
+        }
+
+        .forgot-password {
+            display: block;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .or {
+            margin: 20px 0;
+            font-size: 14px;
+            color: #888;
+            position: relative;
+        }
+
+        .or::before,
+        .or::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background-color: #ccc;
+        }
+
+        .or::before {
+            left: 0;
+        }
+
+        .or::after {
+            right: 0;
+        }
+
+        .social-login {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .social-login button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #fff;
+        }
+
+        .social-login button i {
+            margin-right: 10px;
+        }
+
+        .social-login button:nth-child(1) {
+            color: #2c3e50;
+        }
+
+        .social-login button:nth-child(2) {
+            color: #db4437;
+        }
+
+        .social-login button:nth-child(3) {
+            color: #3b5998;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Welcome to Agro[Aid]</h1>
+        <div class="input-group">
+            <label for="username">Username/Email</label>
+            <input type="text" id="username" placeholder="Enter your email or username">
+        </div>
+        <div class="input-group" style="position: relative;">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+            <i class="fas fa-eye password-icon" onclick="togglePasswordVisibility()"></i>
+        </div>
+        <a href="#" class="forgot-password">Forgot Password?</a>
+        <button class="login-btn">Log In</button>
+        <div class="or">OR</div>
+        <div class="social-login">
+            <button><i class="fab fa-apple"></i>Log in with Apple</button>
+            <button><i class="fab fa-google"></i>Log in with Google</button>
+            <button><i class="fab fa-facebook"></i>Log in with Facebook</button>
+        </div>
+        <div class="footer">
+            By signing up, you agree to our Privacy Policy and Terms of Service. If you have any questions, feel free to
+            contact us.
+        </div>
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const passwordIcon = document.querySelector('.password-icon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.classList.remove('fa-eye');
+                passwordIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.classList.remove('fa-eye-slash');
+                passwordIcon.classList.add('fa-eye');
+            }
+        }
+
+        document.querySelector('.login-btn').addEventListener('click', async () => {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const response = await fetch('http://localhost:5000/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                alert('Login successful!');
+                console.log('Token:', data.token); // Store token as needed
+                // Redirect or perform actions after successful login
+            } else {
+                alert(data.message);
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,219 @@
+<html>
+
+<head>
+    <title>Contact Us</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-image: linear-gradient(to right, rgb(116, 114, 218), rgb(153, 232, 241));
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin: 0;
+            color: #333;
+        }
+
+        .section {
+            margin: 20px 0;
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #007bff;
+        }
+
+        .section p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #666;
+            margin: 0 0 20px 0;
+        }
+
+        .card .actions {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card .actions button {
+            font-size: 14px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .card .actions .primary {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .card .actions .primary:hover {
+            background-color: #0056b3;
+        }
+
+        .card .actions .secondary {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+        .card .actions .secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .footer button {
+            font-size: 16px;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        .footer .primary {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .footer .primary:hover {
+            background-color: #0056b3;
+        }
+
+        .footer .secondary {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+        .footer .secondary:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Contact Us</h1>
+        </div>
+        <div class="section">
+            <h2>Get in Touch</h2>
+            <p>We value your feedback and are here to assist you with any inquiries or concerns. Please choose the
+                appropriate contact method below to reach out to us. Our team is dedicated to providing you with the
+                best service possible.</p>
+        </div>
+        <div class="section">
+            <h2>User Feedback</h2>
+            <div class="card">
+                <h3><i class="fas fa-comment-dots"></i> Feedback Form</h3>
+                <p>Please fill out the form below to provide your feedback.</p>
+                <div class="actions">
+                    <button class="primary">Submit</button>
+                    <button class="secondary">Reset</button>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <h2>Private Agencies</h2>
+            <div class="card">
+                <h3><i class="fas fa-building"></i> Agency A</h3>
+                <p>Contact Agency A for private consultations and services.</p>
+                <div class="actions">
+                    <button class="secondary">Email</button>
+                    <button class="primary">Call</button>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <h2>Government Agencies</h2>
+            <div class="card">
+                <h3><i class="fas fa-university"></i> Government Office</h3>
+                <p>Reach out to the government office for official matters.</p>
+                <div class="actions">
+                    <button class="secondary">Email</button>
+                    <button class="primary">Call</button>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <h2>Customer Care</h2>
+            <div class="card">
+                <h3><i class="fas fa-headset"></i> Customer Support</h3>
+                <p>Our customer support team is here to help with any issues you may have.</p>
+                <div class="actions">
+                    <button class="secondary">Email</button>
+                    <button class="primary">Call</button>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <h2>Expert Contacts</h2>
+            <div class="card">
+                <h3><i class="fas fa-user-tie"></i> Consultation</h3>
+                <p>Schedule a consultation with our experts for personalized advice.</p>
+                <div class="actions">
+                    <button class="secondary">Schedule</button>
+                    <button class="primary">Call</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <button class="primary">Submit Feedback</button>
+            <button class="secondary">Reset Form</button>
+            <button class="primary">Help Center</button>
+        </div>
+    </div>
+</body>
+
+</html>

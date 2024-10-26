@@ -1,0 +1,119 @@
+body {
+    font-family: Arial, sans-serif;
+    background-image: url(bg4.jpeg);
+    background-repeat: no-repeat;
+    background-size: cover;
+    color: #333;
+}
+
+.section {
+    padding: 2rem 0;
+}
+
+.card {
+    border-radius: 0.5rem;
+    margin: 2rem 0;
+    background-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    /* Added shadow effect */
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    text-align: center;
+    border-bottom: 2px solid #007bff;
+    padding: 1rem;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.card-body h4 {
+    text-align: center;
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    /* Arrange fields vertically */
+}
+
+.form-group {
+    margin-bottom: 1rem;
+    /* Space between fields */
+}
+
+.form-control {
+    width: 100%;
+    height: 3rem;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    border: 1px solid rgba(206, 212, 218, 0.7);
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn-submit {
+    width: 20%;
+    background-color: #ffc107;
+    border: none;
+    padding: 0.75rem;
+    border-radius: 1.5rem;
+    transition: background-color 0.2s, transform 0.2s;
+    font-size: 1rem;
+    display: block;
+    margin: 0 auto;
+}
+
+.btn-submit:hover {
+    background-color: #e0a800;
+}
+
+.btn-submit:active {
+    transform: scale(0.95);
+}
+
+.container-fluid {
+    display: flex;
+    justify-content: center;
+}
+
+.row-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+.text-info {
+    background-color: aquamarine;
+    padding: 1rem;
+    border-radius: 2rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    font-size: 1.5rem;
+}
+
+.text-dark {
+    width: 40rem;
+    border-radius: 2rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-group {
+        margin-bottom: 1rem;
+        /* Space between fields */
+    }
+}
