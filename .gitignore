@@ -1,5 +1,0 @@
-# Ignore large files and dependencies
-*.h5
-node_modules/
-__pycache__/
-.env
