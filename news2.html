@@ -1,0 +1,168 @@
+<html>
+
+<head>
+    <title>
+        Breaking News
+    </title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .header .title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .header .icons {
+            display: flex;
+            align-items: center;
+        }
+
+        .header .icons i {
+            margin-left: 15px;
+            font-size: 20px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .news-card {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .news-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .news-card img {
+            width: 100%;
+            height: auto;
+            border-bottom: 5px solid #007bff;
+        }
+
+        .news-card .news-content {
+            padding: 20px;
+        }
+
+        .news-card .news-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .news-card .news-description {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px 0;
+            background-color: #007bff;
+            color: #fff;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .footer .footer-item {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .footer .footer-item i {
+            display: block;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <i class="fas fa-arrow-left">
+            </i>
+            <div class="title">
+                Breaking News
+            </div>
+            <div class="icons">
+                <i class="fas fa-ellipsis-v">
+                </i>
+            </div>
+        </div>
+        <div class="content">
+            <div class="news-card">
+                <img alt="A lush green organic farm with various crops growing." height="400" src="imgs\modern.webp"
+                    width="600" />
+                <div class="news-content">
+                    <div class="news-title">
+                        Increased Funding for Agricultural Research and Development
+                    </div>
+                    <p>Date="25-Aug-2024"</p>
+                    <div class="news-description">
+                        The Ministry of Agriculture has recently announced a significant boost to agricultural research
+                        and development with an additional $50 million in funding. This substantial investment is aimed
+                        at driving innovation and addressing critical challenges faced by the agricultural sector.
+                        <br /><br />
+                        The allocated funds will be directed towards several key areas of research. Scientists will
+                        focus on developing crop varieties that are resistant to pests and diseases, reducing crop
+                        losses and improving yields. Additionally, researchers will investigate innovative techniques to
+                        enhance soil fertility, improve water retention, and reduce soil erosion. Furthermore, the
+                        funding will support the development and adoption of advanced farming technologies, such as
+                        precision agriculture, drones, and AI-powered solutions, to optimize resource use and increase
+                        productivity.
+                        <br /><br />
+                        Farmers across the country will benefit from the outcomes of this research. New innovations and
+                        practices will be disseminated through local agricultural extension offices, enabling farmers to
+                        adopt these technologies and improve their farming practices. By empowering farmers with
+                        knowledge and tools, this initiative aims to enhance crop yields, reduce losses, and increase
+                        agricultural productivity.
+                        <br /><br />
+                        The Ministry of Agriculture is committed to fostering a thriving agricultural sector. This
+                        increased investment in research and development is a testament to the government's dedication
+                        to supporting farmers and ensuring food security for the nation. By investing in agricultural
+                        research and development, the government is taking steps to build a sustainable and resilient
+                        agricultural sector that can meet the growing demands of a growing population.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

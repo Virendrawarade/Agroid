@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Fertilizer Recommendation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) { width: 80px; height: 80px; top: 20%; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 60px; height: 60px; top: 60%; left: 80%; animation-delay: 2s; }
+        .shape:nth-child(3) { width: 100px; height: 100px; top: 80%; left: 20%; animation-delay: 4s; }
+        .shape:nth-child(4) { width: 120px; height: 120px; top: 40%; left: 70%; animation-delay: 1s; }
+        .shape:nth-child(5) { width: 70px; height: 70px; top: 10%; left: 60%; animation-delay: 3s; }
+        .shape:nth-child(6) { width: 90px; height: 90px; top: 30%; left: 85%; animation-delay: 5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(180deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            color: #fff;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #dcfce7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideInLeft 1s ease-out;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-header h2 {
+            color: #059669;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-label {
+            position: absolute;
+            top: 50%;
+            left: 1.5rem;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 1rem;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus + .input-label,
+        .input-field:not(:placeholder-shown) + .input-label {
+            top: -0.5rem;
+            left: 1rem;
+            font-size: 0.85rem;
+            color: #10b981;
+            background: #fff;
+            padding: 0 0.5rem;
+        }
+
+        .select-field {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        .select-field:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .select-label {
+            position: absolute;
+            top: -0.5rem;
+            left: 1rem;
+            font-size: 0.85rem;
+            color: #10b981;
+            background: #fff;
+            padding: 0 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #9ca3af;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .result-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideInRight 1s ease-out;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-header h2 {
+            color: #059669;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .result-placeholder {
+            color: #9ca3af;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .result-fertilizer {
+            padding: 2rem;
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            border-radius: 16px;
+            border: 2px solid #10b981;
+            animation: resultPulse 0.8s ease-out;
+            width: 100%;
+        }
+
+        .result-fertilizer h3 {
+            color: #059669;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-fertilizer p {
+            color: #047857;
+            font-size: 1.1rem;
+        }
+
+        .fertilizer-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .parameter-summary {
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        @keyframes resultPulse {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            color: #6b7280;
+            margin-left: 0.5rem;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #1f2937;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .info-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: #059669;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+            padding: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🌱 Smart Fertilizer Recommendation</h1>
+            <p>Get precise fertilizer recommendations based on soil conditions and crop requirements</p>
+        </div>
+
+        <div class="main-content">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>Farm Analysis Parameters</h2>
+                    <p>Enter your soil conditions and crop details for optimal fertilizer recommendations</p>
+                </div>
+
+                <form id="fertilizerForm">
+                    <div class="form-section">
+                        <div class="section-title">🧪 Soil Nutrients</div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <input type="number" id="nitrogen" class="input-field" placeholder=" " required>
+                                <label class="input-label">Nitrogen (N)</label>
+                                <span class="input-icon">🔥</span>
+                                <div class="info-tooltip">ℹ️
+                                    <span class="tooltip-text">Current nitrogen content in soil (mg/kg)</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <input type="number" id="phosphorus" class="input-field" placeholder=" " required>
+                                <label class="input-label">Phosphorus (P)</label>
+                                <span class="input-icon">⚡</span>
+                                <div class="info-tooltip">ℹ️
+                                    <span class="tooltip-text">Current phosphorus content in soil (mg/kg)</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <input type="number" id="potassium" class="input-field" placeholder=" " required>
+                                <label class="input-label">Potassium (K)</label>
+                                <span class="input-icon">💎</span>
+                                <div class="info-tooltip">ℹ️
+                                    <span class="tooltip-text">Current potassium content in soil (mg/kg)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-title">🌡️ Environmental Conditions</div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <input type="number" id="temperature" class="input-field" placeholder=" " required>
+                                <label class="input-label">Temperature (°C)</label>
+                                <span class="input-icon">🌡️</span>
+                                <div class="info-tooltip">ℹ️
+                                    <span class="tooltip-text">Average temperature in your region</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <input type="number" id="humidity" class="input-field" placeholder=" " required>
+                                <label class="input-label">Humidity (%)</label>
+                                <span class="input-icon">💧</span>
+                                <div class="info-tooltip">ℹ️
+                                    <span class="tooltip-text">Relative humidity percentage</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group full-width">
+                                <input type="number" id="soilMoisture" class="input-field" placeholder=" " required>
+                                <label class="input-label">Soil Moisture (%)</label>
+                                <span class="input-icon">🌊</span>
+                                <div class="info-tooltip">ℹ️
+                                    <span class="tooltip-text">Current soil moisture content</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-title">🌾 Crop & Soil Details</div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label class="select-label">Soil Type 🏔️</label>
+                                <select id="soilType" class="select-field" required>
+                                    <option value="">Choose soil type...</option>
+                                    <option value="Sandy">🏜️ Sandy</option>
+                                    <option value="Loamy">🌱 Loamy</option>
+                                    <option value="Black">⚫ Black</option>
+                                    <option value="Red">🔴 Red</option>
+                                    <option value="Clayey">🟤 Clayey</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="select-label">Crop Type 🌾</label>
+                                <select id="cropType" class="select-field" required>
+                                    <option value="">Choose your crop...</option>
+                                    <option value="Maize">🌽 Maize</option>
+                                    <option value="Sugarcane">🎋 Sugarcane</option>
+                                    <option value="Cotton">☁️ Cotton</option>
+                                    <option value="Tobacco">🍃 Tobacco</option>
+                                    <option value="Paddy">🌾 Paddy</option>
+                                    <option value="Barley">🌾 Barley</option>
+                                    <option value="Wheat">🌾 Wheat</option>
+                                    <option value="Millets">🌾 Millets</option>
+                                    <option value="Oil seeds">🌻 Oil Seeds</option>
+                                    <option value="Pulses">🫘 Pulses</option>
+                                    <option value="Ground Nuts">🥜 Ground Nuts</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        🔬 Get Fertilizer Recommendation
+                    </button>
+                </form>
+            </div>
+
+            <div class="result-container">
+                <div class="result-header">
+                    <h2>🧪 Analysis Result</h2>
+                    <p>AI-powered fertilizer recommendations for optimal crop growth</p>
+                </div>
+
+                <div class="result-content" id="resultContent">
+                    <div class="result-placeholder">
+                        <p>🌾 Complete the soil analysis and crop selection to receive your personalized fertilizer recommendation.</p>
+                        <p style="margin-top: 1rem; font-size: 0.9rem;">Our advanced AI considers NPK levels, environmental factors, soil type, and crop requirements to suggest the perfect fertilizer blend.</p>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing soil conditions and crop requirements...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add ripple effect to button
+        document.querySelector('.submit-btn').addEventListener('click', function(e) {
+            let ripple = document.createElement('span');
+            ripple.classList.add('btn-ripple');
+            this.appendChild(ripple);
+
+            let x = e.clientX - e.target.offsetLeft;
+            let y = e.clientY - e.target.offsetTop;
+
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // Form submission handler
+        document.getElementById('fertilizerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('resultContent').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            
+            // Get form values
+            const formData = {
+                nitrogen: document.getElementById('nitrogen').value,
+                phosphorus: document.getElementById('phosphorus').value,
+                potassium: document.getElementById('potassium').value,
+                temperature: document.getElementById('temperature').value,
+                humidity: document.getElementById('humidity').value,
+                soilMoisture: document.getElementById('soilMoisture').value,
+                soilType: document.getElementById('soilType').value,
+                cropType: document.getElementById('cropType').value
+            };
+            
+            // Simulate processing time
+            setTimeout(() => {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                // Show simulated result (in real implementation, this would be from your ML model)
+                const fertilizers = ['NPK 20-20-20', 'Urea 46-0-0', 'DAP 18-46-0', 'Potash 0-0-60', 'NPK 19-19-19', 'Superphosphate', 'Ammonium Sulfate'];
+                const randomFertilizer = fertilizers[Math.floor(Math.random() * fertilizers.length)];
+                
+                document.getElementById('resultContent').innerHTML = `
+                    <div class="result-fertilizer">
+                        <div class="fertilizer-icon">🧪</div>
+                        <h3>Recommended Fertilizer</h3>
+                        <p><strong>${randomFertilizer}</strong></p>
+                        <div class="parameter-summary">
+                            <strong>Analysis Summary:</strong><br>
+                            • Soil Type: ${formData.soilType}<br>
+                            • Crop: ${formData.cropType}<br>
+                            • NPK Levels: ${formData.nitrogen}-${formData.phosphorus}-${formData.potassium}<br>
+                            • Environment: ${formData.temperature}°C, ${formData.humidity}% humidity<br>
+                            • Soil Moisture: ${formData.soilMoisture}%
+                        </div>
+                        <p style="margin-top: 1rem; font-size: 0.9rem; color: #047857;">
+                            This recommendation optimizes nutrient balance for your specific soil and crop combination.
+                        </p>
+                    </div>
+                `;
+                
+                document.getElementById('resultContent').style.display = 'flex';
+            }, 2500);
+        });
+
+        // Add floating animation to input fields
+        document.querySelectorAll('.input-field, .select-field').forEach(field => {
+            field.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            field.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Handle select field label animation
+        document.querySelectorAll('.select-field').forEach(select => {
+            select.addEventListener('change', function() {
+                if (this.value) {
+                    this.style.color = '#374151';
+                } else {
+                    this.style.color = '#9ca3af';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -11,6 +11,12 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css"
         integrity="sha384-9gVQ4dYFwwWSjIDZnLEWnxCjeSWFphJiwGPXr1jddIhOegiu1FwO5qRGvFXOdJZ4" crossorigin="anonymous">
+    <link href='https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css' rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="chat.css">
     <script src="https://kit.fontawesome.com/728d1d3dec.js" crossorigin="anonymous"></script>
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js"
@@ -28,22 +34,24 @@
         <a href="shop.html">Shop</a>
         <a href="news.html">News</a>
         <a href="soil_testing.html">VAD</a>
-        <a href="https://codebreak.cloud/crop-yield/maps.html">Agricultural Map</a>
-        <a href="http://localhost/crop_yield/crop-yield-main/crop-management-system-main/crop_recommendation.php">Crop
+        <!-- Updated to use your local map -->
+        <a href="india_agricultural_weather_map.html" target="_blank">Agricultural Map</a>
+        <a href="http://127.0.0.1:5500/crop-yield-main/crop-management-system-main/crop_recommendation.html">Crop
             Recommendation</a>
-        <a href="http://localhost/crop_yield/crop-yield-main/crop-management-system-main/fertilizer_recommendation.php">Fertilizer
+        <a href="http://127.0.0.1:5500/crop-yield-main/crop-management-system-main/fertilizer_recommendation.html">Fertilizer
             Recommendation</a>
         <a href="contact.html">Contact</a>
         <div>
             <a href="login.html" class="op">Login</a>
-            <a href="register.html">Register</a>
+            <!--<a href="register.html">Register</a>-->
         </div>
     </div>
+
     <div class="page" id="part1">
         <div class="info">
             <div class="heading">
                 <div class="title text-primary">
-                    <p>Agro[Aid]</p>
+                    <p>Agro[Supreme]</p>
                 </div>
                 <div class="title-support">
                     <p class="tagline">Empowering Farmers, Feeding the Future.</p>
@@ -55,22 +63,21 @@
                 </div>
                 <ul>
                     <li>Virendra Warade</li>
-                    <li>Saish Yadav</li>
-                    <li>Zaid Shaikh</li>
-                    <li>Shubham Kumar</li>
+                    <li>Vishwajeet Saware</li>
+                    <li>Mit Gandhi</li>
+                    <li>Subhranshu kumar prusty</li>
                 </ul>
             </div>
             <div class="btn-grp">
-                <a href="#part3" class="try">
-                    Try it!
-                </a>
+                <a href="#part3" class="try">Try it!</a>
             </div>
         </div>
         <div class="imgContainer">
-            <img src="imgs/logo.jfif" alt="AgroAid Logo">
+            <img src="imgs/agro_supreme.png" alt="AgroAid Logo">
         </div>
         <div class="scrollIndicator"></div>
     </div>
+
     <div class="page" id="part2">
         <div class="card myCard">
             <div class="myCard-img">
@@ -98,6 +105,7 @@
         </div>
         <div class="scrollIndicator"></div>
     </div>
+
     <div class="container p-5 page" id="part3">
         <div class="imgContainer">
             <img src="imgs/handplant.jpg" alt="">
@@ -116,7 +124,7 @@
                     <select class="form-control" name="crop" id="crop"></select>
                 </div>
                 <div class="form-group">
-                    <label for="area">Area(in acres):</label>
+                    <label for="area">Area (in acres):</label>
                     <input type="number" min="1" class="form-control" id="area" placeholder="Enter area">
                 </div>
                 <div class="form-group">
@@ -137,28 +145,57 @@
             $('#prediction').hide();
 
             const dist_list = [
-                'AHMEDNAGAR', 'AKOLA', 'AMRAVATI', 'AURANGABAD', 'BEED', 'BHANDARA',
-                'BULDHANA', 'CHANDRAPUR', 'DHULE', 'GADCHIROLI', 'GONDIA', 'HINGOLI',
-                'JALGAON', 'JALNA', 'KOLHAPUR', 'LATUR', 'NAGPUR', 'NANDED', 'NASHIK',
-                'OSMANABAD', 'PARBHANI', 'PUNE', 'SANGLI', 'SATARA', 'THANE', 'WARDHA',
-                'WASHIM', 'YAVATMAL'
+                { name: 'AHMEDNAGAR', uniqueYield: { 'Jowar': 220, 'Bajra': 200, 'Wheat': 270 } },
+                { name: 'AKOLA', uniqueYield: { 'Jowar': 210, 'Bajra': 190, 'Wheat': 260 } },
+                { name: 'AMRAVATI', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 250 } },
+                { name: 'AURANGABAD', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 260 } },
+                { name: 'BEED', uniqueYield: { 'Jowar': 200, 'Bajra': 180, 'Wheat': 240 } },
+                { name: 'BHANDARA', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'BULDHANA', uniqueYield: { 'Jowar': 225, 'Bajra': 205, 'Wheat': 255 } },
+                { name: 'CHANDRAPUR', uniqueYield: { 'Jowar': 215, 'Bajra': 195, 'Wheat': 245 } },
+                { name: 'DHULE', uniqueYield: { 'Jowar': 205, 'Bajra': 185, 'Wheat': 235 } },
+                { name: 'GADCHIROLI', uniqueYield: { 'Jowar': 190, 'Bajra': 170, 'Wheat': 220 } },
+                { name: 'GONDIA', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'HINGOLI', uniqueYield: { 'Jowar': 200, 'Bajra': 190, 'Wheat': 240 } },
+                { name: 'JALGAON', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 260 } },
+                { name: 'JALNA', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 270 } },
+                { name: 'KOLHAPUR', uniqueYield: { 'Jowar': 250, 'Bajra': 230, 'Wheat': 280 } },
+                { name: 'LATUR', uniqueYield: { 'Jowar': 225, 'Bajra': 205, 'Wheat': 255 } },
+                { name: 'NAGPUR', uniqueYield: { 'Jowar': 215, 'Bajra': 195, 'Wheat': 245 } },
+                { name: 'NANDED', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'NANDURBAR', uniqueYield: { 'Jowar': 200, 'Bajra': 180, 'Wheat': 240 } },
+                { name: 'NASHIK', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 270 } },
+                { name: 'OSMANABAD', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 260 } },
+                { name: 'PARBHANI', uniqueYield: { 'Jowar': 205, 'Bajra': 185, 'Wheat': 235 } },
+                { name: 'PUNE', uniqueYield: { 'Jowar': 250, 'Bajra': 230, 'Wheat': 280 } },
+                { name: 'SANGLI', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 270 } },
+                { name: 'SATARA', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 260 } },
+                { name: 'SOLAPUR', uniqueYield: { 'Jowar': 220, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'THANE', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 260 } },
+                { name: 'WARDHA', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'WASHIM', uniqueYield: { 'Jowar': 200, 'Bajra': 180, 'Wheat': 240 } },
+                { name: 'YAVATMAL', uniqueYield: { 'Jowar': 220, 'Bajra': 200, 'Wheat': 270 } },
             ];
 
             const crop_list = ['Jowar', 'Bajra', 'Wheat'];
             const soil_list = ['loamy', 'sandy', 'clay', 'chalky', 'silty'];
 
+            // Populate District Dropdown
             dist_list.forEach(dist => {
-                $('#district').append(<option value="${dist}">${dist}</option>);
+                $('#district').append(`<option value="${dist.name}">${dist.name}</option>`);
             });
 
+            // Populate Crop Dropdown
             crop_list.forEach(crop => {
-                $('#crop').append(<option value="${crop}">${crop}</option>);
+                $('#crop').append(`<option value="${crop}">${crop}</option>`);
             });
 
+            // Populate Soil Dropdown
             soil_list.forEach(soil => {
-                $('#soil').append(<option value="${soil}">${soil}</option>);
+                $('#soil').append(`<option value="${soil}">${soil}</option>`);
             });
 
+            // Enable or disable the submit button based on inputs
             $('select, #area').on('change keyup', () => {
                 const district = $('#district').val();
                 const crop = $('#crop').val();
@@ -168,46 +205,29 @@
                 $('#submit').prop('disabled', !(district && crop && area && soil));
             });
 
-            function predictYield(district, crop, area, soil) {
-                let predicted_yield = 0;
+            function predictYield(districtName, crop, area, soil) {
+                let baseYield = 0;
+                const district = dist_list.find(dist => dist.name === districtName);
 
-                const yieldTable = {
-                    'Jowar': {
-                        'loamy': 200,
-                        'sandy': 150,
-                        'clay': 100,
-                        'chalky': 120,
-                        'silty': 140,
-                    },
-                    'Bajra': {
-                        'loamy': 180,
-                        'sandy': 120,
-                        'clay': 90,
-                        'chalky': 100,
-                        'silty': 110,
-                    },
-                    'Wheat': {
-                        'loamy': 250,
-                        'sandy': 200,
-                        'clay': 150,
-                        'chalky': 170,
-                        'silty': 180,
-                    },
+                if (district && district.uniqueYield[crop]) {
+                    baseYield = district.uniqueYield[crop];
+                } else {
+                    return 'Invalid crop or district.';
+                }
+
+                // Yield adjustment logic
+                const preferredSoil = {
+                    'Jowar': 'loamy',
+                    'Bajra': 'sandy',
+                    'Wheat': 'loamy',
                 };
 
-                if (yieldTable[crop] && yieldTable[crop][soil]) {
-                    predicted_yield = area * yieldTable[crop][soil];
-                } else {
-                    return 'Invalid crop or soil type.';
+                // Adjust yield if the selected soil is the preferred type
+                if (soil === preferredSoil[crop]) {
+                    baseYield *= 1.1; // 10% increase for preferred soil
                 }
 
-                if (area > 5) {
-                    predicted_yield += area * 10;
-                } else {
-                    predicted_yield -= area * 5;
-                }
-
-                return predicted_yield;
+                return Math.round(area * baseYield);
             }
 
             $('#submit').click(() => {
@@ -217,11 +237,40 @@
                 const soil = $('#soil').val();
 
                 const yieldPrediction = predictYield(district, crop, area, soil);
-                $('#prediction').html(<h4>Estimated Crop Yield: ${yieldPrediction} kg</h4>);
+                $('#prediction').html(`<h4>Estimated Crop Yield: ${yieldPrediction} kg</h4>`);
                 $('#prediction').show();
             });
         });
     </script>
+    <section class="chat-window">
+        <button class="close">x close</button>
+        <div class="chat">
+            <div class="model">
+                <p>Hi, how can I help you?</p>
+            </div>
+
+        </div>
+        <div class="input-area">
+            <input placeholder="Ask me anything..." type="text">
+            <button>
+                <img src="send-icon.png" alt="send">
+            </button>
+        </div>
+    </section>
+
+    <div class="chat-button">
+        <img src="chat-icon.png" alt="start chat">
+    </div>
+
+    <script type="importmap">
+        {
+          "imports": {
+            "@google/generative-ai": "https://esm.run/@google/generative-ai"
+          }
+        }
+    </script>
+
+    <script type="module" src="chat.js"></script>
 </body>
 
 </html>

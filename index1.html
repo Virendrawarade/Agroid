@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>Crop Yield Prediction</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css"
+        integrity="sha384-9gVQ4dYFwwWSjIDZnLEWnxCjeSWFphJiwGPXr1jddIhOegiu1FwO5qRGvFXOdJZ4" crossorigin="anonymous">
+    <link href='https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css' rel="stylesheet">
+    <script src="https://kit.fontawesome.com/728d1d3dec.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js"
+        integrity="sha384-cs/chFZiN24E4KMATLdqdvsezGxaGsi4hLGOzlXwp5UZB1LY//20VyM2taTB4QvJ"
+        crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js"
+        integrity="sha384-uefMccjFJAIv6A+rW+L4AHf99KvxDjWSu1z9VI8SKNVmz4sk7buKt/6v9KI65qnm"
+        crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="topnav">
+        <a class="active" href="#home">Home</a>
+        <a href="http://localhost:8501/">Disease Prediction</a>
+        <a href="shop.html">Shop</a>
+        <a href="news.html">News</a>
+        <a href="soil_testing.html">VAD</a>
+        <a href="https://codebreak.cloud/crop-yield/maps.html">Agricultural Map</a>
+        <a href="http://localhost/crop_yield/crop-yield-main/crop-management-system-main/crop_recommendation.php">Crop
+            Recommendation</a>
+        <a href="http://localhost/crop_yield/crop-yield-main/crop-management-system-main/fertilizer_recommendation.php">Fertilizer
+            Recommendation</a>
+        <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="page" id="part1">
+        <div class="info">
+            <div class="heading">
+                <div class="title text-primary">
+                    <p>Agro[Aid]</p>
+                </div>
+                <div class="title-support">
+                    <p class="tagline">Empowering Farmers, Feeding the Future.</p>
+                </div>
+            </div>
+            <div class="dev">
+                <div class="text-primarys">
+                    <p class="far fa-file-code">&nbsp;Team Members are:</p>
+                </div>
+                <ul>
+                    <li>Virendra Warade</li>
+                    <li>Saish Yadav</li>
+                    <li>Zaid Shaikh</li>
+                    <li>Shubham Kumar</li>
+                </ul>
+            </div>
+            <div class="btn-grp">
+                <a href="#part3" class="try">Try it!</a>
+            </div>
+        </div>
+        <div class="imgContainer">
+            <img src="imgs/logo.jfif" alt="AgroAid Logo">
+        </div>
+        <div class="scrollIndicator"></div>
+    </div>
+
+    <div class="page" id="part2">
+        <div class="card myCard">
+            <div class="myCard-img">
+                <img src="imgs/input.svg" alt="">
+            </div>
+            <div class="myCard-title text-blue">Enter details</div>
+            <div class="myCard-body">Provide information for the crop like its type, the area of the farm, the soil
+                category and the district in which it is to be grown</div>
+        </div>
+        <div class="card myCard">
+            <div class="myCard-img">
+                <img src="imgs/weather.svg" alt="">
+            </div>
+            <div class="myCard-title text-green">Live weather Fetch</div>
+            <div class="myCard-body">Current weather details like the temperature, humidity, and precipitation are
+                fetched automatically from the internet to be used for prediction</div>
+        </div>
+        <div class="card myCard">
+            <div class="myCard-img">
+                <img src="imgs/model.svg" alt="">
+            </div>
+            <div class="myCard-title text-orange">Prediction</div>
+            <div class="myCard-body">A Random Forest ML model, trained on past 20 years of data, is used to predict the
+                approximate crop yield</div>
+        </div>
+        <div class="scrollIndicator"></div>
+    </div>
+
+    <div class="container p-5 page" id="part3">
+        <div class="imgContainer">
+            <img src="imgs/handplant.jpg" alt="">
+        </div>
+        <div class="card shadow-lg col-6 p-0 mx-auto">
+            <div class="card-header text-primary text-center">
+                <h3><u>Crop Yield Predictor</u></h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="district">District:</label>
+                    <select class="form-control" name="district" id="district"></select>
+                </div>
+                <div class="form-group">
+                    <label for="crop">Crop:</label>
+                    <select class="form-control" name="crop" id="crop"></select>
+                </div>
+                <div class="form-group">
+                    <label for="area">Area (in acres):</label>
+                    <input type="number" min="1" class="form-control" id="area" placeholder="Enter area">
+                </div>
+                <div class="form-group">
+                    <label for="soil">Soil:</label>
+                    <select class="form-control" name="soil" id="soil"></select>
+                </div>
+                <div class="row">
+                    <button class="btn btn-primary mx-auto" id="submit">Predict</button>
+                </div>
+            </div>
+            <div class="card-footer" id="prediction"></div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(() => {
+            $('#submit').prop('disabled', true);
+            $('#prediction').hide();
+
+            const dist_list = [
+                { name: 'AHMEDNAGAR', uniqueYield: { 'Jowar': 220, 'Bajra': 200, 'Wheat': 270 } },
+                { name: 'AKOLA', uniqueYield: { 'Jowar': 210, 'Bajra': 190, 'Wheat': 260 } },
+                { name: 'AMRAVATI', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 250 } },
+                { name: 'AURANGABAD', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 260 } },
+                { name: 'BEED', uniqueYield: { 'Jowar': 200, 'Bajra': 180, 'Wheat': 240 } },
+                { name: 'BHANDARA', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'BULDHANA', uniqueYield: { 'Jowar': 225, 'Bajra': 205, 'Wheat': 255 } },
+                { name: 'CHANDRAPUR', uniqueYield: { 'Jowar': 215, 'Bajra': 195, 'Wheat': 245 } },
+                { name: 'DHULE', uniqueYield: { 'Jowar': 205, 'Bajra': 185, 'Wheat': 235 } },
+                { name: 'GADCHIROLI', uniqueYield: { 'Jowar': 190, 'Bajra': 170, 'Wheat': 220 } },
+                { name: 'GONDIA', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'HINGOLI', uniqueYield: { 'Jowar': 200, 'Bajra': 190, 'Wheat': 240 } },
+                { name: 'JALGAON', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 260 } },
+                { name: 'JALNA', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 270 } },
+                { name: 'KOLHAPUR', uniqueYield: { 'Jowar': 250, 'Bajra': 230, 'Wheat': 280 } },
+                { name: 'LATUR', uniqueYield: { 'Jowar': 225, 'Bajra': 205, 'Wheat': 255 } },
+                { name: 'NAGPUR', uniqueYield: { 'Jowar': 215, 'Bajra': 195, 'Wheat': 245 } },
+                { name: 'NANDED', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'NANDURBAR', uniqueYield: { 'Jowar': 200, 'Bajra': 180, 'Wheat': 240 } },
+                { name: 'NASHIK', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 270 } },
+                { name: 'OSMANABAD', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 260 } },
+                { name: 'PARBHANI', uniqueYield: { 'Jowar': 205, 'Bajra': 185, 'Wheat': 235 } },
+                { name: 'PUNE', uniqueYield: { 'Jowar': 250, 'Bajra': 230, 'Wheat': 280 } },
+                { name: 'SANGLI', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 270 } },
+                { name: 'SATARA', uniqueYield: { 'Jowar': 230, 'Bajra': 210, 'Wheat': 260 } },
+                { name: 'SOLAPUR', uniqueYield: { 'Jowar': 220, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'THANE', uniqueYield: { 'Jowar': 240, 'Bajra': 220, 'Wheat': 260 } },
+                { name: 'WARDHA', uniqueYield: { 'Jowar': 210, 'Bajra': 200, 'Wheat': 250 } },
+                { name: 'WASHIM', uniqueYield: { 'Jowar': 200, 'Bajra': 180, 'Wheat': 240 } },
+                { name: 'YAVATMAL', uniqueYield: { 'Jowar': 220, 'Bajra': 200, 'Wheat': 270 } },
+            ];
+
+
+            const crop_list = ['Jowar', 'Bajra', 'Wheat'];
+            const soil_list = ['loamy', 'sandy', 'clay', 'chalky', 'silty'];
+
+            // Populate District Dropdown
+            dist_list.forEach(dist => {
+                $('#district').append(`<option value="${dist.name}">${dist.name}</option>`);
+            });
+
+            // Populate Crop Dropdown
+            crop_list.forEach(crop => {
+                $('#crop').append(`<option value="${crop}">${crop}</option>`);
+            });
+
+            // Populate Soil Dropdown
+            soil_list.forEach(soil => {
+                $('#soil').append(`<option value="${soil}">${soil}</option>`);
+            });
+
+            // Enable or disable the submit button based on inputs
+            $('select, #area').on('change keyup', () => {
+                const district = $('#district').val();
+                const crop = $('#crop').val();
+                const area = $('#area').val();
+                const soil = $('#soil').val();
+
+                $('#submit').prop('disabled', !(district && crop && area && soil));
+            });
+
+            function predictYield(districtName, crop, area, soil) {
+                let baseYield = 0;
+                const district = dist_list.find(dist => dist.name === districtName);
+
+                if (district && district.uniqueYield[crop]) {
+                    baseYield = district.uniqueYield[crop];
+                } else {
+                    return 'Invalid crop or district.';
+                }
+
+                // Yield adjustment logic
+                const preferredSoil = {
+                    'Jowar': 'loamy',
+                    'Bajra': 'sandy',
+                    'Wheat': 'loamy',
+                };
+
+                // Adjust yield if the selected soil is the preferred type
+                if (soil === preferredSoil[crop]) {
+                    baseYield *= 1.1; // 10% increase for preferred soil
+                }
+
+                return Math.round(area * baseYield);
+            }
+
+            $('#submit').click(() => {
+                const district = $('#district').val();
+                const crop = $('#crop').val();
+                const area = $('#area').val();
+                const soil = $('#soil').val();
+
+                const yieldPrediction = predictYield(district, crop, area, soil);
+                $('#prediction').html(`<h4>Estimated Crop Yield: ${yieldPrediction} kg</h4>`);
+                $('#prediction').show();
+            });
+        });
+    </script>
+    <div class="chatbox-wrapper">
+        <div class="chatbox-toggle">
+            <i class='bx bx-message-dots'></i>
+        </div>
+        <div class="chatbox-message-wrapper">
+            <div class="chatbox-message-header">
+                <div class="chatbox-message-profile">
+                    <img src="https://cdn-icons-png.flaticon.com/512/8943/8943377.png" alt=""
+                        class="chatbox-message-image">
+                    <div>
+                        <h4 class="chatbox-message-name">Agro[Aid]</h4>
+                        <p class="chatbox-message-status">online</p>
+                    </div>
+                </div>
+                <div class="chatbox-message-dropdown">
+                    <i class='bx bx-dots-vertical-rounded chatbox-message-dropdown-toggle'></i>
+                    <ul class="chatbox-message-dropdown-menu">
+                        <li>
+                            <a href="#">Search</a>
+                        </li>
+                        <li>
+                            <a href="#">Report</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="chatbox-message-content">
+                <h4 class="chatbox-message-no-message">You don't have message yet!</h4>
+                <!-- <div class="chatbox-message-item sent">
+					<span class="chatbox-message-item-text">
+						Lorem, ipsum, dolor sit amet consectetur adipisicing elit. Quod, fugiat?
+					</span>
+					<span class="chatbox-message-item-time">08:30</span>
+				</div>
+				<div class="chatbox-message-item received">
+					<span class="chatbox-message-item-text">
+						Lorem, ipsum, dolor sit amet consectetur adipisicing elit. Quod, fugiat?
+					</span>
+					<span class="chatbox-message-item-time">08:30</span>
+				</div> -->
+            </div>
+            <div class="chatbox-message-bottom">
+                <form action="#" class="chatbox-message-form">
+                    <textarea rows="1" placeholder="Type message..." class="chatbox-message-input"></textarea>
+                    <button type="submit" class="chatbox-message-submit"><i class='bx bx-send'></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="./chatbot.js"></script>
+</body>
+
+</html>

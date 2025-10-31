@@ -4,29 +4,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visual Data Analysis</title>
+    <title>Dynamic Soil Analysis Dashboard</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-image: url(imgs/bg4.jpeg);
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
             padding: 20px;
-            background-repeat: no-repeat;
-            background-size: cover;
+            position: relative;
+            overflow-x: hidden;
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1200px;
             margin: 0 auto;
-            background-color: #ffffff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            position: relative;
         }
 
         h1 {
             text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            height: fit-content;
+        }
+
+        .form-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .form-section h2 {
             color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
         }
 
         .form-group {
@@ -36,102 +75,162 @@
         .form-group label {
             display: block;
             margin-bottom: 8px;
-            font-weight: bold;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
         }
 
         .form-group input,
-        .form-group select,
-        .form-group textarea {
+        .form-group select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
         }
 
-        .form-group button {
-            background-color: #28a745;
-            color: #fff;
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 5px;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
-            font-size: 18px;
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
+            margin: 10px;
+            min-width: 150px;
         }
 
-        .form-group button:hover {
-            background-color: #218838;
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
         }
 
-        .report,
-        .recommendations {
-            margin-top: 30px;
+        .btn-secondary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            min-width: 150px;
         }
 
-        .report h2,
-        .recommendations h3 {
-            border-bottom: 2px solid #28a745;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .results-section {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .report h2 {
             color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
         }
 
-        .report p,
-        .recommendations li {
-            font-size: 18px;
-            margin-bottom: 10px;
+        .metric-card {
+            display: inline-block;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e3e8ff 100%);
+            padding: 15px 20px;
+            margin: 10px 15px 10px 0;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease;
+            vertical-align: top;
+            min-width: 180px;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
         }
 
         .chart-container {
-            margin-top: 20px;
+            margin: 30px 0;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
             text-align: center;
         }
 
         .chart {
             width: 100%;
-            max-width: 600px;
+            max-width: 500px;
+            height: 300px;
             margin: 0 auto;
         }
 
         .recommendations {
-            padding: 20px;
-            background-color: #e9f7ef;
-            border-radius: 8px;
-            border: 1px solid #d4edda;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f9f0 100%);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            margin-top: 30px;
+        }
+
+        .recommendations h3 {
+            color: #28a745;
+            margin-bottom: 20px;
+            font-size: 1.3em;
         }
 
         .recommendations ul {
-            list-style-type: none;
-            padding-left: 0;
+            list-style: none;
+            padding: 0;
         }
 
         .recommendations li {
-            margin-bottom: 10px;
-            font-size: 16px;
+            background: white;
+            margin: 15px 0;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.1);
         }
 
-        /* Modal styles */
         .modal {
             display: none;
             position: fixed;
-            z-index: 1;
+            z-index: 1000;
             left: 0;
             top: 0;
             width: 100%;
             height: 100%;
-            overflow: auto;
-            background-color: rgba(0, 0, 0, 0.4);
-            padding-top: 60px;
+            background: rgba(0, 0, 0, 0.7);
         }
 
         .modal-content {
-            background-color: #fff;
+            background: white;
             margin: 5% auto;
-            padding: 20px;
-            border-radius: 8px;
-            width: 80%;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
             max-width: 600px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
         }
 
         .close {
@@ -139,153 +238,233 @@
             float: right;
             font-size: 28px;
             font-weight: bold;
-        }
-
-        .close:hover,
-        .close:focus {
-            color: black;
-            text-decoration: none;
             cursor: pointer;
+            transition: color 0.3s ease;
         }
 
-        /* Image styles */
-        .image-container {
-            text-align: center;
-            margin-top: 20px;
+        .close:hover {
+            color: #333;
         }
 
-        .image-container img {
-            max-width: 80%;
-            height: auto;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        .loading-spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
         }
 
-        .image-container img:hover {
-            transform: scale(1.05);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e1e5e9;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 2s ease;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+
+            .metric-card {
+                display: block;
+                margin: 10px 0;
+                min-width: auto;
+            }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-good {
+            background: #28a745;
+        }
+
+        .status-warning {
+            background: #ffc107;
+        }
+
+        .status-danger {
+            background: #dc3545;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            max-height: 200px;
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h1>Visual Dashboard Analysis</h1>
-
-        <form id="soilTestForm">
-            <div class="form-group">
-                <label for="phLevel">pH Level:</label>
-                <input type="number" id="phLevel" name="phLevel" step="0.1" min="0" max="14" required>
-            </div>
-            <div class="form-group">
-                <label for="nitrogen">Nitrogen (ppm):</label>
-                <input type="number" id="nitrogen" name="nitrogen" step="0.1" min="0" required>
-            </div>
-            <div class="form-group">
-                <label for="phosphorus">Phosphorus (ppm):</label>
-                <input type="number" id="phosphorus" name="phosphorus" step="0.1" min="0" required>
-            </div>
-            <div class="form-group">
-                <label for="potassium">Potassium (ppm):</label>
-                <input type="number" id="potassium" name="potassium" step="0.1" min="0" required>
-            </div>
-            <div class="form-group">
-                <label for="soilType">Soil Type:</label>
-                <select id="soilType" name="soilType" required>
-                    <option value="" disabled selected>Select soil type</option>
-                    <option value="clay">Clay</option>
-                    <option value="silt">Silt</option>
-                    <option value="sand">Sand</option>
-                    <option value="loam">Loam</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="cropType">Crop Type:</label>
-                <select id="cropType" name="cropType" required>
-                    <option value="" disabled selected>Select crop type</option>
-                    <option value="wheat">Wheat</option>
-                    <option value="corn">Corn</option>
-                    <option value="soybean">Soybean</option>
-                    <option value="potato">Potato</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="disease">Select Disease:</label>
-                <select id="disease" name="disease">
-                    <option value="" disabled selected>Select a disease</option>
-                    <option value="rust">Rust</option>
-                    <option value="blight">Blight</option>
-                    <option value="powderyMildew">Powdery Mildew</option>
-                    <option value="rootRot">Root Rot</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <button type="button" onclick="generateReport()">Generate Report</button>
-                <button type="button" onclick="showContactForm()">Contact Expert</button>
-            </div>
-        </form>
-
-        <div class="report" id="report">
-            <!-- Soil report will be displayed here -->
-            <p>Note: For a detailed soil report, please fill out the expert contact form. For more details, you can use
-                the chatbox.</p>
-            <div class="image-container">
-                <img src="imgs/sample.png" alt="Soil Testing Research Paper">
-            </div>
-        </div>
-
-        <div class="chart-container" id="chartContainer">
-            <!-- Chart will be displayed here -->
-            <canvas id="chart" class="chart"></canvas>
-        </div>
-
-        <div class="recommendations" id="recommendations">
-            <!-- Recommendations will be displayed here -->
-        </div>
-
-        <!-- Expert Contact Modal -->
-        <div id="contactModal" class="modal">
-            <div class="modal-content">
-                <span class="close" onclick="closeContactForm()">&times;</span>
-                <h2>Contact an Expert</h2>
-                <p>To receive a detailed soil report, please fill out the form below. For additional details or
-                    immediate assistance, you can use our chatbox.</p>
-                <form id="contactForm">
+        <h1>Dynamic Soil Analysis Dashboard</h1>
+        
+        <div class="dashboard-grid">
+            <div class="form-section">
+                <h2>Soil Parameters</h2>
+                <form id="soilTestForm">
                     <div class="form-group">
-                        <label for="name">Name:</label>
-                        <input type="text" id="name" name="name" required>
+                        <label for="phLevel">pH Level (0-14)</label>
+                        <input type="number" id="phLevel" name="phLevel" step="0.1" min="0" max="14" required>
                     </div>
+                    
                     <div class="form-group">
-                        <label for="location">Location:</label>
-                        <input type="text" id="location" name="location" required>
+                        <label for="nitrogen">Nitrogen (ppm)</label>
+                        <input type="number" id="nitrogen" name="nitrogen" step="0.1" min="0" required>
                     </div>
+                    
                     <div class="form-group">
-                        <label for="email">Email:</label>
-                        <input type="email" id="email" name="email" required>
+                        <label for="phosphorus">Phosphorus (ppm)</label>
+                        <input type="number" id="phosphorus" name="phosphorus" step="0.1" min="0" required>
                     </div>
+                    
                     <div class="form-group">
-                        <label for="phone">Phone:</label>
-                        <input type="text" id="phone" name="phone" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="message">Message:</label>
-                        <textarea id="message" name="message" rows="4" required></textarea>
-                    </div>
-                    <div class="form-group">
-                        <button type="submit">Submit</button>
+                        <label for="potassium">Potassium (ppm)</label>
+                        <input type="number" id="potassium" name="potassium" step="0.1" min="0" required>
                     </div>
                 </form>
+            </div>
+
+            <div class="form-section">
+                <h2>Crop & Soil Details</h2>
+                <div class="form-group">
+                    <label for="soilType">Soil Type</label>
+                    <select id="soilType" name="soilType" required>
+                        <option value="" disabled selected>Select soil type</option>
+                        <option value="clay">Clay</option>
+                        <option value="silt">Silt</option>
+                        <option value="sand">Sand</option>
+                        <option value="loam">Loam</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cropType">Crop Type</label>
+                    <select id="cropType" name="cropType" required>
+                        <option value="" disabled selected>Select crop type</option>
+                        <option value="wheat">Wheat</option>
+                        <option value="corn">Corn</option>
+                        <option value="soybean">Soybean</option>
+                        <option value="potato">Potato</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="disease">Disease (Optional)</label>
+                    <select id="disease" name="disease">
+                        <option value="" selected>No disease</option>
+                        <option value="rust">Rust</option>
+                        <option value="blight">Blight</option>
+                        <option value="powderyMildew">Powdery Mildew</option>
+                        <option value="rootRot">Root Rot</option>
+                    </select>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="button" class="btn-primary" onclick="generateReport()">
+                        Generate Report
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="showContactForm()">
+                        Contact Expert
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div class="report" id="report">
+                <h2>Analysis Results</h2>
+                <p style="color: #666; text-align: center; padding: 40px;">
+                    Fill out the form above and click "Generate Report" to see your detailed soil analysis.
+                </p>
+            </div>
+
+            <div class="loading-spinner" id="loadingSpinner"></div>
+            
+            <div class="progress-bar" id="progressBar" style="display: none;">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="chart-container" id="chartContainer" style="display: none;">
+                <h3>Nutrient Distribution</h3>
+                <canvas id="chart" class="chart"></canvas>
+            </div>
+
+            <div class="recommendations" id="recommendations" style="display: none;">
             </div>
         </div>
     </div>
 
-    <!-- JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Contact Modal -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeContactForm()">&times;</span>
+            <h2>Contact Soil Expert</h2>
+            <p style="margin-bottom: 30px; color: #666;">Get personalized advice from our certified soil scientists.</p>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="location">Farm Location</label>
+                    <input type="text" id="location" name="location" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Describe Your Farming Challenges</label>
+                    <textarea id="message" name="message" rows="4" style="width: 100%; padding: 15px; border: 2px solid #e1e5e9; border-radius: 10px; font-family: inherit;" required></textarea>
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="btn-primary">Send Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <script>
         function generateReport() {
-            // Get form values
             const phLevel = parseFloat(document.getElementById('phLevel').value);
             const nitrogen = parseFloat(document.getElementById('nitrogen').value);
             const phosphorus = parseFloat(document.getElementById('phosphorus').value);
@@ -294,95 +473,157 @@
             const cropType = document.getElementById('cropType').value;
             const disease = document.getElementById('disease').value;
 
-            // Simple report generation logic
-            let reportHtml = `
-                <h2>Soil Test Report</h2>
-                <p><strong>pH Level:</strong> ${phLevel}</p>
-                <p><strong>Nitrogen:</strong> ${nitrogen} ppm</p>
-                <p><strong>Phosphorus:</strong> ${phosphorus} ppm</p>
-                <p><strong>Potassium:</strong> ${potassium} ppm</p>
-                <p><strong>Soil Type:</strong> ${soilType}</p>
-                <p><strong>Crop Type:</strong> ${cropType}</p>
-                <p><strong>Disease (if any):</strong> ${disease ? disease : 'None'}</p>
-            `;
+            if (!phLevel || !nitrogen || !phosphorus || !potassium || !soilType || !cropType) {
+                alert('Please fill in all required fields!');
+                return;
+            }
 
-            // Display the report
-            document.getElementById('report').innerHTML = reportHtml;
+            showLoading();
 
-            // Display the chart
-            displayChart(nitrogen, phosphorus, potassium);
+            setTimeout(() => {
+                hideLoading();
+                
+                const phStatus = getStatus(phLevel, 6.0, 7.0);
+                const nStatus = getStatus(nitrogen, 20, 50);
+                const pStatus = getStatus(phosphorus, 15, 30);
+                const kStatus = getStatus(potassium, 30, 60);
 
-            // Display recommendations
-            displayRecommendations(nitrogen, phosphorus, potassium, disease, cropType);
+                let reportHtml = `
+                    <h2>Detailed Analysis Results</h2>
+                    <div class="metric-card">
+                        <span class="status-indicator ${phStatus.class}"></span>
+                        <strong>pH Level:</strong> ${phLevel} ${phStatus.text}
+                    </div>
+                    <div class="metric-card">
+                        <span class="status-indicator ${nStatus.class}"></span>
+                        <strong>Nitrogen:</strong> ${nitrogen} ppm ${nStatus.text}
+                    </div>
+                    <div class="metric-card">
+                        <span class="status-indicator ${pStatus.class}"></span>
+                        <strong>Phosphorus:</strong> ${phosphorus} ppm ${pStatus.text}
+                    </div>
+                    <div class="metric-card">
+                        <span class="status-indicator ${kStatus.class}"></span>
+                        <strong>Potassium:</strong> ${potassium} ppm ${kStatus.text}
+                    </div>
+                    <div class="metric-card">
+                        <strong>Soil Type:</strong> ${soilType.charAt(0).toUpperCase() + soilType.slice(1)}
+                    </div>
+                    <div class="metric-card">
+                        <strong>Crop:</strong> ${cropType.charAt(0).toUpperCase() + cropType.slice(1)}
+                    </div>
+                    ${disease && disease !== '' ? `<div class="metric-card" style="border-left-color: #dc3545;">
+                        <span class="status-indicator status-danger"></span>
+                        <strong>Disease:</strong> ${disease.charAt(0).toUpperCase() + disease.slice(1)}
+                    </div>` : ''}
+                `;
+
+                document.getElementById('report').innerHTML = reportHtml;
+                displayChart(nitrogen, phosphorus, potassium);
+                displayRecommendations(nitrogen, phosphorus, potassium, phLevel, disease, cropType);
+            }, 2000);
+        }
+
+        function getStatus(value, min, max) {
+            if (value >= min && value <= max) {
+                return { class: 'status-good', text: 'Optimal' };
+            } else if (value < min) {
+                return { class: 'status-warning', text: 'Low' };
+            } else {
+                return { class: 'status-danger', text: 'High' };
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('progressBar').style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('progressFill').style.width = '100%';
+            }, 100);
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('progressBar').style.display = 'none';
+            document.getElementById('progressFill').style.width = '0%';
         }
 
         function displayChart(nitrogen, phosphorus, potassium) {
+            const container = document.getElementById('chartContainer');
+            container.style.display = 'block';
+
             const ctx = document.getElementById('chart').getContext('2d');
-            new Chart(ctx, {
-                type: 'bar',
+            
+            if (window.soilChart) {
+                window.soilChart.destroy();
+            }
+
+            window.soilChart = new Chart(ctx, {
+                type: 'doughnut',
                 data: {
                     labels: ['Nitrogen', 'Phosphorus', 'Potassium'],
                     datasets: [{
                         label: 'Soil Nutrients (ppm)',
                         data: [nitrogen, phosphorus, potassium],
-                        backgroundColor: ['#ff6384', '#36a2eb', '#ffce56'],
-                        borderColor: ['#ff6384', '#36a2eb', '#ffce56'],
-                        borderWidth: 1
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(40, 167, 69, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(102, 126, 234, 1)',
+                            'rgba(118, 75, 162, 1)',
+                            'rgba(40, 167, 69, 1)'
+                        ],
+                        borderWidth: 2
                     }]
                 },
                 options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
                         }
                     }
                 }
             });
         }
 
-        function displayRecommendations(nitrogen, phosphorus, potassium, disease, cropType) {
+        function displayRecommendations(nitrogen, phosphorus, potassium, phLevel, disease, cropType) {
             let recommendations = [];
 
             if (nitrogen < 20) {
-                recommendations.push('Consider applying a nitrogen-rich fertilizer, such as urea or ammonium nitrate.');
+                recommendations.push('Apply nitrogen-rich fertilizer such as urea or ammonium nitrate.');
             }
             if (phosphorus < 15) {
-                recommendations.push('Add phosphorus fertilizer like superphosphate or bone meal to improve phosphorus levels.');
+                recommendations.push('Add phosphorus fertilizer like superphosphate or bone meal.');
             }
             if (potassium < 30) {
-                recommendations.push('Apply potassium-rich fertilizers, such as potassium chloride or potassium sulfate.');
+                recommendations.push('Apply potassium-rich fertilizers such as potassium chloride.');
             }
             if (phLevel < 6.0) {
-                recommendations.push('Consider using lime to increase soil pH to optimal levels.');
+                recommendations.push('Use agricultural lime to increase soil pH.');
             } else if (phLevel > 7.5) {
-                recommendations.push('Use sulfur or ammonium-based fertilizers to lower soil pH.');
+                recommendations.push('Apply sulfur to lower soil pH.');
             }
 
-            // Disease-specific recommendations
             const diseaseRecommendations = {
-                'rust': 'Apply fungicides such as copper-based solutions or systemic fungicides to control rust.',
-                'blight': 'Use fungicides and remove infected plant material. Improve air circulation around plants.',
-                'powderyMildew': 'Apply sulfur or potassium bicarbonate. Ensure adequate airflow and avoid overhead watering.',
-                'rootRot': 'Improve soil drainage and consider using fungicidal soil treatments.'
+                'rust': 'Apply copper-based fungicides to control rust.',
+                'blight': 'Use fungicidal treatments and remove infected plants.',
+                'powderyMildew': 'Apply sulfur treatments and improve air circulation.',
+                'rootRot': 'Improve soil drainage and reduce watering.'
             };
 
-            if (disease && diseaseRecommendations[disease]) {
+            if (disease && disease !== '' && diseaseRecommendations[disease]) {
                 recommendations.push(diseaseRecommendations[disease]);
             }
 
-            // Crop-specific recommendations
-            const cropRecommendations = {
-                'wheat': 'Ensure adequate nitrogen and phosphorus. Wheat prefers well-drained soil with a pH of 6.0-7.0.',
-                'corn': 'High nitrogen and potassium are essential. Corn requires a lot of sunlight and well-drained soil.',
-                'soybean': 'Soybeans benefit from balanced nutrients and a pH of 6.0-7.0. Consider inoculating seeds with rhizobium.',
-                'potato': 'Potatoes need high potassium levels and a pH of 5.5-6.5. Ensure good drainage and avoid over-watering.'
-            };
+            const container = document.getElementById('recommendations');
+            container.style.display = 'block';
 
-            if (cropType && cropRecommendations[cropType]) {
-                recommendations.push(cropRecommendations[cropType]);
-            }
-
-            let recHtml = '<h3>Recommendations:</h3>';
+            let recHtml = '<h3>Personalized Recommendations</h3>';
             if (recommendations.length > 0) {
                 recHtml += '<ul>';
                 recommendations.forEach(rec => {
@@ -390,10 +631,12 @@
                 });
                 recHtml += '</ul>';
             } else {
-                recHtml += '<p>Your soil nutrient levels are optimal. No additional fertilizers or amendments are currently recommended.</p>';
+                recHtml += '<div style="text-align: center; padding: 30px; background: white; border-radius: 15px;">';
+                recHtml += '<p style="font-size: 18px; color: #28a745;">Excellent! Your soil levels are optimal.</p>';
+                recHtml += '</div>';
             }
 
-            document.getElementById('recommendations').innerHTML = recHtml;
+            container.innerHTML = recHtml;
         }
 
         function showContactForm() {
@@ -404,9 +647,17 @@
             document.getElementById('contactModal').style.display = 'none';
         }
 
-        window.onclick = function (event) {
-            if (event.target == document.getElementById('contactModal')) {
-                document.getElementById('contactModal').style.display = 'none';
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you! Your request has been submitted.');
+            closeContactForm();
+            this.reset();
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('contactModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
             }
         }
     </script>

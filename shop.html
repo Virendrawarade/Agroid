@@ -4,197 +4,614 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Shopping</title>
+    <title>Farmer Land - Agricultural Equipment Store</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.4s ease;
+            transform: translateY(0);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
         .image-container {
             position: relative;
             width: 100%;
-            padding-top: 75%;
+            height: 200px;
             overflow: hidden;
-            border-radius: 0.5rem;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #f0f9ff, #e0f2fe);
         }
-
+        
         .image-container img {
-            position: absolute;
-            top: 0;
-            left: 0;
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+        
+        .price-tag {
+            background: linear-gradient(45deg, #10b981, #059669);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .discount-badge {
+            background: linear-gradient(45deg, #f59e0b, #d97706);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
+        
+        .category-filter {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .category-filter:hover, .category-filter.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .search-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .search-container:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .cart-counter {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
     </style>
 </head>
 
-<body class="bg-gray-10 font-roboto">
-    <header class="bg-white shadow-md">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="text-2xl font-bold text-gray-800">Farmer Land</div>
-            <div class="relative w-1/2">
-                <input type="text"
-                    class="w-full border border-gray-300 rounded-full py-2 px-4 pl-10 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Search for products">
-                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
-            </div>
-            <div>
-                <a href="login.html" class="text-gray-800 hover:text-blue-500 mx-2">Login</a>
-                <a href="register.html" class="text-gray-800 hover:text-blue-500 mx-2">Register</a>
-                <a href="#" class="text-gray-800 hover:text-blue-500 mx-2"><i class="fas fa-shopping-cart"></i></a>
+<body class="bg-gradient-to-br from-blue-50 via-white to-purple-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg shadow-xl sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <div class="text-3xl font-bold text-white flex items-center">
+                        <i class="fas fa-seedling mr-3 floating"></i>
+                        Farmer Land
+                    </div>
+                </div>
+                
+                <div class="flex-1 max-w-2xl mx-8">
+                    <div class="search-container rounded-full px-4 py-3 flex items-center">
+                        <i class="fas fa-search text-gray-500 mr-3"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            class="flex-1 bg-transparent border-none outline-none text-gray-700 placeholder-gray-500"
+                            placeholder="Search for agricultural equipment, seeds, fertilizers...">
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="login.html" class="text-white hover:text-yellow-300 transition-colors duration-300 font-medium">
+                        <i class="fas fa-user mr-2"></i>Login
+                    </a>
+                    <a href="register.html" class="text-white hover:text-yellow-300 transition-colors duration-300 font-medium">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </a>
+                    <div class="relative">
+                        <a href="#" class="text-white hover:text-yellow-300 transition-colors duration-300 text-xl">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-counter" id="cartCounter">0</span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="container mx-auto px-4 py-6">
-        <h1 class="text-3xl font-bold text-gray-800 mb-6">Farming Products</h1>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/512aGHUoDwL._SL1300_.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Picaxe</h2>
-                    <p class="text-gray-600 mt-2">₹1200</p>
-                    <p>40% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/51j9waufaAL._AC_UL480_FMwebp_QL65_.webp" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Shovel</h2>
-                    <p class="text-gray-600 mt-2">₹899</p>
-                    <p>58% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/61IqrICHKrL._SL1500_.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Axe</h2>
-                    <p class="text-gray-600 mt-2">₹1399</p>
-                    <p>35% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/61IScHqblwL._SL1500_.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Picaxe</h2>
-                    <p class="text-gray-600 mt-2">₹1199</p>
-                    <p>48% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/61mZlHgty5L._SL1500_.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Axe</h2>
-                    <p class="text-gray-600 mt-2">₹999</p>
-                    <p>60% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/61WapQOFqkL._SL1500_.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Axe</h2>
-                    <p class="text-gray-600 mt-2">₹799</p>
-                    <p>38% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/pest.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Pesticide</h2>
-                    <p class="text-gray-600 mt-2">₹399</p>
-                    <p>28% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/pestpump.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Pesticide Sprayer</h2>
-                    <p class="text-gray-600 mt-2">₹11399</p>
-                    <p>15% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/pest1.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Pesticide</h2>
-                    <p class="text-gray-600 mt-2">₹499</p>
-                    <p>29% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/pestpump1.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Pesticide Sprayer</h2>
-                    <p class="text-gray-600 mt-2">₹13399</p>
-                    <p>8% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/waterpump.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">water pump</h2>
-                    <p class="text-gray-600 mt-2">₹22499</p>
-                    <p>16% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="image-container">
-                    <img src="imgs/waterpump1.jpg" alt="Product Image">
-                </div>
-                <div class="mt-4">
-                    <h2 class="text-lg font-semibold text-gray-800">Water Pump</h2>
-                    <p class="text-gray-600 mt-2">₹28799</p>
-                    <p>19% off</p>
-                    <button class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Add to
-                        Cart</button>
+    <!-- Hero Section -->
+    <section class="py-16 gradient-bg">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold text-white mb-6 animate-fade-in-up">
+                Premium Agricultural Equipment
+            </h1>
+            <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto animate-fade-in-up">
+                Empowering farmers with quality tools and equipment for sustainable agriculture
+            </p>
+        </div>
+    </section>
+
+    <!-- Category Filters -->
+    <section class="py-8 -mt-8 relative z-10">
+        <div class="container mx-auto px-4">
+            <div class="glass-effect rounded-2xl p-6 shadow-xl">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 text-center">Shop by Category</h3>
+                <div class="flex flex-wrap justify-center gap-4" id="categoryFilters">
+                    <button class="category-filter px-6 py-3 rounded-full font-medium transition-all duration-300 active" data-category="all">
+                        All Products
+                    </button>
+                    <button class="category-filter px-6 py-3 rounded-full font-medium transition-all duration-300" data-category="hand-tools">
+                        <i class="fas fa-hammer mr-2"></i>Hand Tools
+                    </button>
+                    <button class="category-filter px-6 py-3 rounded-full font-medium transition-all duration-300" data-category="sprayers">
+                        <i class="fas fa-spray-can mr-2"></i>Sprayers
+                    </button>
+                    <button class="category-filter px-6 py-3 rounded-full font-medium transition-all duration-300" data-category="pumps">
+                        <i class="fas fa-tint mr-2"></i>Water Pumps
+                    </button>
+                    <button class="category-filter px-6 py-3 rounded-full font-medium transition-all duration-300" data-category="fertilizers">
+                        <i class="fas fa-leaf mr-2"></i>Fertilizers
+                    </button>
+                    <button class="category-filter px-6 py-3 rounded-full font-medium transition-all duration-300" data-category="seeds">
+                        <i class="fas fa-seedling mr-2"></i>Seeds
+                    </button>
                 </div>
             </div>
         </div>
+    </section>
+
+    <!-- Products Grid -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-800">Our Products</h2>
+            <div class="flex items-center space-x-4">
+                <select id="sortSelect" class="bg-white border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="name">Sort by Name</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="discount">Best Discount</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="productsGrid">
+            <!-- Products will be dynamically loaded here -->
+        </div>
     </main>
+
+    <script>
+        // Product data
+        const products = [
+            {
+                id: 1,
+                name: "Professional Pickaxe",
+                price: 1200,
+                originalPrice: 2000,
+                category: "hand-tools",
+                image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=300&fit=crop",
+                description: "Heavy-duty pickaxe for breaking hard soil",
+                rating: 4.5,
+                reviews: 128
+            },
+            {
+                id: 2,
+                name: "Ergonomic Garden Shovel",
+                price: 899,
+                originalPrice: 2140,
+                category: "hand-tools",
+                image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&h=300&fit=crop",
+                description: "Comfortable grip shovel for digging and planting",
+                rating: 4.7,
+                reviews: 92
+            },
+            {
+                id: 3,
+                name: "Sharp Steel Axe",
+                price: 1399,
+                originalPrice: 2152,
+                category: "hand-tools",
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop",
+                description: "Premium steel axe for cutting branches and wood",
+                rating: 4.6,
+                reviews: 156
+            },
+            {
+                id: 4,
+                name: "Compact Hand Hoe",
+                price: 1199,
+                originalPrice: 2306,
+                category: "hand-tools",
+                image: "https://images.unsplash.com/photo-1416431168657-a6c4b5b5f638?w=400&h=300&fit=crop",
+                description: "Perfect for weeding and cultivating small areas",
+                rating: 4.3,
+                reviews: 74
+            },
+            {
+                id: 5,
+                name: "Multi-Purpose Farm Axe",
+                price: 999,
+                originalPrice: 2498,
+                category: "hand-tools",
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop",
+                description: "Versatile axe for various farming tasks",
+                rating: 4.4,
+                reviews: 203
+            },
+            {
+                id: 6,
+                name: "Premium Hand Axe",
+                price: 799,
+                originalPrice: 1287,
+                category: "hand-tools",
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop",
+                description: "Lightweight axe for precision cutting",
+                rating: 4.2,
+                reviews: 89
+            },
+            {
+                id: 7,
+                name: "Organic Pesticide Concentrate",
+                price: 399,
+                originalPrice: 554,
+                category: "fertilizers",
+                image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop",
+                description: "Eco-friendly pest control solution",
+                rating: 4.1,
+                reviews: 167
+            },
+            {
+                id: 8,
+                name: "Electric Pesticide Sprayer",
+                price: 11399,
+                originalPrice: 13410,
+                category: "sprayers",
+                image: "https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?w=400&h=300&fit=crop",
+                description: "High-capacity electric sprayer for large fields",
+                rating: 4.8,
+                reviews: 45
+            },
+            {
+                id: 9,
+                name: "Bio Pesticide Formula",
+                price: 499,
+                originalPrice: 704,
+                category: "fertilizers",
+                image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop",
+                description: "Natural pest control with biological agents",
+                rating: 4.0,
+                reviews: 134
+            },
+            {
+                id: 10,
+                name: "Battery Powered Sprayer",
+                price: 13399,
+                originalPrice: 14564,
+                category: "sprayers",
+                image: "https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?w=400&h=300&fit=crop",
+                description: "Cordless sprayer for easy mobility",
+                rating: 4.6,
+                reviews: 67
+            },
+            {
+                id: 11,
+                name: "Submersible Water Pump",
+                price: 22499,
+                originalPrice: 26785,
+                category: "pumps",
+                image: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=400&h=300&fit=crop",
+                description: "Powerful pump for deep water extraction",
+                rating: 4.7,
+                reviews: 23
+            },
+            {
+                id: 12,
+                name: "Centrifugal Water Pump",
+                price: 28799,
+                originalPrice: 35555,
+                category: "pumps",
+                image: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=400&h=300&fit=crop",
+                description: "High-flow pump for irrigation systems",
+                rating: 4.9,
+                reviews: 31
+            },
+            {
+                id: 13,
+                name: "Hybrid Vegetable Seeds Pack",
+                price: 299,
+                originalPrice: 450,
+                category: "seeds",
+                image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&h=300&fit=crop",
+                description: "High-yield vegetable seeds collection",
+                rating: 4.3,
+                reviews: 189
+            },
+            {
+                id: 14,
+                name: "Organic Fertilizer Pellets",
+                price: 1899,
+                originalPrice: 2499,
+                category: "fertilizers",
+                image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop",
+                description: "Slow-release organic nutrients for soil",
+                rating: 4.5,
+                reviews: 112
+            },
+            {
+                id: 15,
+                name: "Premium Flower Seeds",
+                price: 199,
+                originalPrice: 299,
+                category: "seeds",
+                image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&h=300&fit=crop",
+                description: "Beautiful flowering plants seeds mix",
+                rating: 4.2,
+                reviews: 156
+            }
+        ];
+
+        let cart = [];
+        let filteredProducts = [...products];
+
+        // Initialize the app
+        function init() {
+            renderProducts(products);
+            setupEventListeners();
+        }
+
+        // Render products
+        function renderProducts(productsToRender) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            productsToRender.forEach((product, index) => {
+                const discount = Math.round((product.originalPrice - product.price) / product.originalPrice * 100);
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-2xl shadow-lg card-hover overflow-hidden animate-fade-in-up';
+                productCard.style.animationDelay = `${index * 0.1}s`;
+
+                productCard.innerHTML = `
+                    <div class="image-container relative">
+                        <img src="${product.image}" alt="${product.name}" loading="lazy">
+                        <div class="discount-badge">${discount}% OFF</div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold text-gray-800 truncate">${product.name}</h3>
+                            <div class="flex items-center text-yellow-500">
+                                <i class="fas fa-star text-sm"></i>
+                                <span class="text-sm text-gray-600 ml-1">${product.rating}</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3 line-clamp-2">${product.description}</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex flex-col">
+                                <span class="price-tag text-lg font-bold">₹${product.price.toLocaleString()}</span>
+                                <span class="text-sm text-gray-500 line-through">₹${product.originalPrice.toLocaleString()}</span>
+                            </div>
+                            <span class="text-xs text-gray-500">${product.reviews} reviews</span>
+                        </div>
+                        <button 
+                            onclick="addToCart(${product.id})" 
+                            class="btn-primary w-full text-white py-3 rounded-xl font-semibold relative overflow-hidden transition-all duration-300 hover:shadow-lg">
+                            <i class="fas fa-cart-plus mr-2"></i>Add to Cart
+                        </button>
+                    </div>
+                `;
+
+                grid.appendChild(productCard);
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', handleSearch);
+
+            // Category filters
+            const categoryButtons = document.querySelectorAll('.category-filter');
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', handleCategoryFilter);
+            });
+
+            // Sort functionality
+            const sortSelect = document.getElementById('sortSelect');
+            sortSelect.addEventListener('change', handleSort);
+        }
+
+        // Handle search
+        function handleSearch(e) {
+            const query = e.target.value.toLowerCase();
+            filteredProducts = products.filter(product =>
+                product.name.toLowerCase().includes(query) ||
+                product.description.toLowerCase().includes(query) ||
+                product.category.toLowerCase().includes(query)
+            );
+            renderProducts(filteredProducts);
+        }
+
+        // Handle category filtering
+        function handleCategoryFilter(e) {
+            // Update active button
+            document.querySelectorAll('.category-filter').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+
+            const category = e.target.getAttribute('data-category');
+            filteredProducts = category === 'all' 
+                ? [...products] 
+                : products.filter(product => product.category === category);
+            
+            renderProducts(filteredProducts);
+        }
+
+        // Handle sorting
+        function handleSort(e) {
+            const sortBy = e.target.value;
+            
+            switch(sortBy) {
+                case 'name':
+                    filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'price-low':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'discount':
+                    filteredProducts.sort((a, b) => {
+                        const discountA = (a.originalPrice - a.price) / a.originalPrice;
+                        const discountB = (b.originalPrice - b.price) / b.originalPrice;
+                        return discountB - discountA;
+                    });
+                    break;
+            }
+            
+            renderProducts(filteredProducts);
+        }
+
+        // Add to cart functionality
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCartCounter();
+            showAddToCartFeedback();
+        }
+
+        // Update cart counter
+        function updateCartCounter() {
+            const counter = document.getElementById('cartCounter');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            counter.textContent = totalItems;
+            
+            if (totalItems > 0) {
+                counter.style.display = 'flex';
+                counter.style.animation = 'pulse 0.5s';
+                setTimeout(() => counter.style.animation = '', 500);
+            } else {
+                counter.style.display = 'none';
+            }
+        }
+
+        // Show add to cart feedback
+        function showAddToCartFeedback() {
+            // Create a temporary notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            notification.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Added to cart!';
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => notification.classList.remove('translate-x-full'), 100);
+            
+            // Animate out and remove
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 2000);
+        }
+
+        // Initialize the application
+        init();
+    </script>
 </body>
 
 </html>

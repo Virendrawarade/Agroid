@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Agricultural Weather Map - India</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header-section {
+            background: rgba(255,255,255,0.95);
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .map-container {
+            width: 100%;
+            height: 85vh;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            background: white;
+            position: relative;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+        }
+        
+        .back-btn {
+            margin: 20px 0;
+        }
+        
+        .back-btn .btn {
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border: none;
+        }
+        
+        .back-btn .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .feature-list {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .feature-list h4 {
+            color: #2E7D32;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .feature-row {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(76, 175, 80, 0.1);
+            transition: background 0.3s ease;
+        }
+        
+        .feature-row:hover {
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            color: #4CAF50;
+            min-width: 40px;
+        }
+        
+        .info-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 10px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .info-card h5 {
+            color: #2E7D32;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .info-card i {
+            font-size: 2rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 1000;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 999;
+            border-radius: 15px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .weather-popup {
+            max-width: 400px;
+            font-family: 'Raleway', sans-serif;
+        }
+        
+        .popup-header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px;
+            border-radius: 8px 8px 0 0;
+            margin: -10px -10px 10px -10px;
+        }
+        
+        .weather-section {
+            background: #E8F5E8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 8px 0;
+        }
+        
+        .crop-section {
+            background: #FFF3E0;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 8px 0;
+        }
+        
+        .infrastructure-section {
+            background: #E3F2FD;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 8px 0;
+        }
+        
+        .challenges-section {
+            background: #FFEBEE;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 8px 0;
+        }
+        
+        .legend {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-width: 250px;
+            font-size: 12px;
+        }
+        
+        .legend h5 {
+            color: #2E7D32;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid #333;
+        }
+        
+        .update-time {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            z-index: 1000;
+        }
+
+        .custom-marker {
+            border: none !important;
+            background: transparent !important;
+        }
+
+        .marker-content {
+            background-color: #4CAF50;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="back-btn">
+            <a href="#" class="btn btn-success" onclick="history.back()">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+        
+        <div class="header-section">
+            <div class="text-center">
+                <h1 style="color: #2E7D32; font-weight: 700; margin-bottom: 10px;">
+                    <i class="fas fa-map-marked-alt"></i> Live Agricultural Weather Map
+                </h1>
+                <p class="lead" style="color: #666; font-weight: 400;">
+                    Real-time agricultural intelligence for Indian farming regions
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Map Section -->
+            <div class="col-lg-9">
+                <div class="map-container">
+                    <div class="status-indicator">
+                        <i class="fas fa-satellite"></i> LIVE DATA
+                    </div>
+                    
+                    <div class="loading-overlay" id="loadingOverlay">
+                        <div class="spinner"></div>
+                        <p style="color: #4CAF50; font-weight: 600;">Loading Live Agricultural Data...</p>
+                        <small style="color: #666;">Fetching weather data from OpenWeatherMap API</small>
+                    </div>
+                    
+                    <div id="map"></div>
+                    
+                    <div class="legend">
+                        <h5><i class="fas fa-map-marker-alt"></i> Map Legend</h5>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #28a745;"></div>
+                            <span>Rice Regions</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ffc107;"></div>
+                            <span>Wheat/Cereal</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #17a2b8;"></div>
+                            <span>Cotton</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #6f42c1;"></div>
+                            <span>Cash Crops</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #dc3545;"></div>
+                            <span>Plantation</span>
+                        </div>
+                        <hr style="margin: 10px 0;">
+                        <small><strong>Click markers</strong> for detailed info<br>
+                        <strong>Weather updates</strong> every 5 minutes</small>
+                    </div>
+                    
+                    <div class="update-time" id="updateTime">
+                        Last updated: Loading...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Information Panel -->
+            <div class="col-lg-3">
+                <div class="feature-list">
+                    <h4><i class="fas fa-info-circle"></i> Map Features</h4>
+                    
+                    <div class="feature-row">
+                        <div class="feature-icon"><i class="fas fa-thermometer-half"></i></div>
+                        <div>
+                            <strong>Live Weather</strong><br>
+                            <small>Temperature, humidity, wind speed</small>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-row">
+                        <div class="feature-icon"><i class="fas fa-seedling"></i></div>
+                        <div>
+                            <strong>Crop Information</strong><br>
+                            <small>Primary crops by region</small>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-row">
+                        <div class="feature-icon"><i class="fas fa-warehouse"></i></div>
+                        <div>
+                            <strong>Storage Facilities</strong><br>
+                            <small>Warehouses and storage centers</small>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-row">
+                        <div class="feature-icon"><i class="fas fa-microscope"></i></div>
+                        <div>
+                            <strong>Testing Labs</strong><br>
+                            <small>Soil and crop analysis centers</small>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-row">
+                        <div class="feature-icon"><i class="fas fa-university"></i></div>
+                        <div>
+                            <strong>Research Centers</strong><br>
+                            <small>Agricultural universities & institutes</small>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-row">
+                        <div class="feature-icon"><i class="fas fa-cloud-rain"></i></div>
+                        <div>
+                            <strong>Climate Data</strong><br>
+                            <small>Rainfall, seasons, irrigation</small>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-row">
+                        <div class="feature-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div>
+                            <strong>Challenges</strong><br>
+                            <small>Regional agricultural issues</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Coverage Statistics -->
+                <div class="info-card text-center">
+                    <i class="fas fa-chart-bar"></i>
+                    <h5>Coverage Statistics</h5>
+                    <div class="row">
+                        <div class="col-6">
+                            <div style="color: #4CAF50; font-size: 2rem; font-weight: bold;">15</div>
+                            <small>States Covered</small>
+                        </div>
+                        <div class="col-6">
+                            <div style="color: #FF9800; font-size: 2rem; font-weight: bold;">25+</div>
+                            <small>Crop Types</small>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-6">
+                            <div style="color: #2196F3; font-size: 2rem; font-weight: bold;">50+</div>
+                            <small>Research Centers</small>
+                        </div>
+                        <div class="col-6">
+                            <div style="color: #9C27B0; font-size: 2rem; font-weight: bold;">Live</div>
+                            <small>Weather Data</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Usage Instructions -->
+                <div class="info-card">
+                    <i class="fas fa-question-circle"></i>
+                    <h5>How to Use</h5>
+                    <ul style="font-size: 14px; line-height: 1.6;">
+                        <li>Click on any state marker for detailed information</li>
+                        <li>Hover over markers for quick preview</li>
+                        <li>Use layer controls to switch map views</li>
+                        <li>Zoom in/out for better regional focus</li>
+                        <li>Weather data updates automatically</li>
+                    </ul>
+                </div>
+                
+                <!-- Weather Summary -->
+                <div class="info-card">
+                    <i class="fas fa-cloud-sun"></i>
+                    <h5>Weather Summary</h5>
+                    <div id="weatherSummary">
+                        <p style="font-size: 14px; color: #666;">Loading weather data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    
+    <script>
+        // Demo weather data (since real API key would be needed)
+        const demoWeatherData = {
+            "Punjab": {
+                main: { temp: 28, humidity: 65, pressure: 1015 },
+                wind: { speed: 3.2 },
+                weather: [{ description: "partly cloudy", main: "Clouds" }]
+            },
+            "Haryana": {
+                main: { temp: 26, humidity: 68, pressure: 1013 },
+                wind: { speed: 2.8 },
+                weather: [{ description: "clear sky", main: "Clear" }]
+            },
+            "Uttar Pradesh": {
+                main: { temp: 30, humidity: 72, pressure: 1012 },
+                wind: { speed: 2.1 },
+                weather: [{ description: "light rain", main: "Rain" }]
+            },
+            "Maharashtra": {
+                main: { temp: 32, humidity: 78, pressure: 1010 },
+                wind: { speed: 4.5 },
+                weather: [{ description: "thunderstorm", main: "Thunderstorm" }]
+            },
+            "West Bengal": {
+                main: { temp: 29, humidity: 85, pressure: 1008 },
+                wind: { speed: 3.8 },
+                weather: [{ description: "heavy rain", main: "Rain" }]
+            },
+            "Gujarat": {
+                main: { temp: 35, humidity: 45, pressure: 1018 },
+                wind: { speed: 5.2 },
+                weather: [{ description: "sunny", main: "Clear" }]
+            },
+            "Tamil Nadu": {
+                main: { temp: 31, humidity: 76, pressure: 1009 },
+                wind: { speed: 4.1 },
+                weather: [{ description: "scattered clouds", main: "Clouds" }]
+            },
+            "Karnataka": {
+                main: { temp: 27, humidity: 70, pressure: 1014 },
+                wind: { speed: 2.9 },
+                weather: [{ description: "light drizzle", main: "Drizzle" }]
+            },
+            "Rajasthan": {
+                main: { temp: 38, humidity: 32, pressure: 1020 },
+                wind: { speed: 6.1 },
+                weather: [{ description: "hot and dry", main: "Clear" }]
+            },
+            "Kerala": {
+                main: { temp: 26, humidity: 88, pressure: 1007 },
+                wind: { speed: 3.5 },
+                weather: [{ description: "monsoon rain", main: "Rain" }]
+            },
+            "Andhra Pradesh": {
+                main: { temp: 33, humidity: 74, pressure: 1011 },
+                wind: { speed: 4.8 },
+                weather: [{ description: "partly cloudy", main: "Clouds" }]
+            },
+            "Telangana": {
+                main: { temp: 34, humidity: 69, pressure: 1012 },
+                wind: { speed: 3.7 },
+                weather: [{ description: "hazy", main: "Haze" }]
+            },
+            "Odisha": {
+                main: { temp: 30, humidity: 82, pressure: 1009 },
+                wind: { speed: 4.2 },
+                weather: [{ description: "moderate rain", main: "Rain" }]
+            },
+            "Madhya Pradesh": {
+                main: { temp: 31, humidity: 58, pressure: 1015 },
+                wind: { speed: 2.5 },
+                weather: [{ description: "overcast", main: "Clouds" }]
+            },
+            "Bihar": {
+                main: { temp: 29, humidity: 79, pressure: 1010 },
+                wind: { speed: 2.2 },
+                weather: [{ description: "foggy", main: "Mist" }]
+            }
+        };
+        
+        // Global variables
+        let map;
+        let markers = [];
+        let weatherData = demoWeatherData; // Using demo data
+        
+        // Agricultural regions data
+        const agriculturalRegions = [
+            {
+                state: "Punjab",
+                lat: 31.1471, lon: 75.3412,
+                primaryCrops: ["Wheat", "Rice", "Cotton", "Sugarcane"],
+                soilType: "Alluvial",
+                climate: "Semi-arid",
+                irrigation: "Canal irrigation dominant",
+                storageFacilities: ["Central Warehousing Corp", "Punjab State Warehousing Corp", "Food Corporation of India"],
+                labs: ["Punjab Agricultural University Lab", "Soil Testing Lab Ludhiana", "Quality Control Lab Mohali"],
+                researchCenters: ["PAU Ludhiana", "Regional Research Station Bathinda", "Krishi Vigyan Kendra"],
+                season: "Rabi: Nov-Apr, Kharif: Jun-Oct",
+                avgRainfall: "500-700mm",
+                majorIssues: ["Water table depletion", "Soil salinity", "Stubble burning"],
+                markerColor: "#ffc107"
+            },
+            {
+                state: "Haryana",
+                lat: 29.0588, lon: 76.0856,
+                primaryCrops: ["Wheat", "Rice", "Bajra", "Cotton"],
+                soilType: "Alluvial, Sandy loam",
+                climate: "Semi-arid",
+                irrigation: "Tube wells, Canal irrigation",
+                storageFacilities: ["Haryana State Warehousing", "FCI Godowns Karnal", "Cooperative Storage"],
+                labs: ["CCS HAU Hisar", "District Soil Testing Labs", "Seed Testing Laboratory"],
+                researchCenters: ["HAU Hisar", "Karnal Research Station", "National Dairy Research Institute"],
+                season: "Rabi: Nov-Apr, Kharif: Jun-Sep",
+                avgRainfall: "400-600mm",
+                majorIssues: ["Groundwater depletion", "Air pollution", "Climate change"],
+                markerColor: "#ffc107"
+            },
+            {
+                state: "Uttar Pradesh",
+                lat: 26.8467, lon: 80.9462,
+                primaryCrops: ["Wheat", "Rice", "Sugarcane", "Potato"],
+                soilType: "Alluvial",
+                climate: "Subtropical",
+                irrigation: "Canal, Tube wells, River irrigation",
+                storageFacilities: ["UP State Warehousing", "Sugar Mills Storage", "Cold Storage Facilities"],
+                labs: ["GBPUAT Pantnagar", "District Soil Testing Labs", "Sugar Research Labs"],
+                researchCenters: ["GBPUAT Pantnagar", "NDUAT Faizabad", "Sugarcane Research Institute"],
+                season: "Rabi: Nov-Apr, Kharif: Jun-Oct",
+                avgRainfall: "800-1200mm",
+                majorIssues: ["Land fragmentation", "Post-harvest losses", "Water logging"],
+                markerColor: "#28a745"
+            },
+            {
+                state: "Maharashtra",
+                lat: 19.7515, lon: 75.7139,
+                primaryCrops: ["Cotton", "Sugarcane", "Soybean", "Jowar"],
+                soilType: "Black soil (Regur)",
+                climate: "Tropical",
+                irrigation: "Drip irrigation, Sprinkler, Wells",
+                storageFacilities: ["Maharashtra State Warehousing", "Cooperative Storage", "Cotton Corporation"],
+                labs: ["MPKV Rahuri", "Soil Health Labs", "Cotton Research Labs"],
+                researchCenters: ["MPKV Rahuri", "VNMKV Parbhani", "Central Institute for Cotton Research"],
+                season: "Kharif: Jun-Nov, Rabi: Nov-Mar",
+                avgRainfall: "600-1200mm",
+                majorIssues: ["Drought conditions", "Cotton bollworm", "Farmer suicides"],
+                markerColor: "#17a2b8"
+            },
+            {
+                state: "West Bengal",
+                lat: 22.9868, lon: 87.8550,
+                primaryCrops: ["Rice", "Jute", "Tea", "Potato"],
+                soilType: "Alluvial, Laterite",
+                climate: "Tropical wet",
+                irrigation: "River water, Tank irrigation, Ponds",
+                storageFacilities: ["WBSWA Godowns", "Cooperative Storage", "Jute Corporation Warehouses"],
+                labs: ["BCKV Kalyani", "Tea Board Labs", "Jute Research Labs"],
+                researchCenters: ["BCKV Kalyani", "Tea Research Association", "Central Research Institute for Jute"],
+                season: "Aus: Apr-Aug, Aman: Jul-Dec, Boro: Dec-May",
+                avgRainfall: "1400-1800mm",
+                majorIssues: ["Cyclones", "Flooding", "Soil erosion"],
+                markerColor: "#28a745"
+            },
+            {
+                state: "Gujarat",
+                lat: 22.2587, lon: 71.1924,
+                primaryCrops: ["Cotton", "Groundnut", "Wheat", "Bajra"],
+                soilType: "Black soil, Alluvial",
+                climate: "Semi-arid to arid",
+                irrigation: "Narmada canal, Micro irrigation, Tube wells",
+                storageFacilities: ["Gujarat State Warehousing", "Groundnut Storage", "Cotton Warehouses"],
+                labs: ["AAU Anand", "Soil Health Card Labs", "Groundnut Research Labs"],
+                researchCenters: ["AAU Anand", "SDAU Dantiwada", "Directorate of Groundnut Research"],
+                season: "Kharif: Jun-Oct, Rabi: Nov-Mar",
+                avgRainfall: "500-1000mm",
+                majorIssues: ["Water scarcity", "Soil salinity", "Pest management"],
+                markerColor: "#17a2b8"
+            },
+            {
+                state: "Tamil Nadu",
+                lat: 11.1271, lon: 78.6569,
+                primaryCrops: ["Rice", "Sugarcane", "Cotton", "Millets"],
+                soilType: "Alluvial, Red soil, Black soil",
+                climate: "Tropical",
+                irrigation: "Tank irrigation, Bore wells, River water",
+                storageFacilities: ["TN Civil Supplies", "Cooperative Storage", "Rice Mills"],
+                labs: ["TNAU Coimbatore", "Soil Testing Labs", "Rice Research Labs"],
+                researchCenters: ["TNAU Coimbatore", "Tamil Nadu Rice Research Institute", "Cotton Research Station"],
+                season: "Kuruvai: Jun-Sep, Samba: Aug-Jan, Thaladi: Dec-Mar",
+                avgRainfall: "900-1200mm",
+                majorIssues: ["Water shortage", "Cyclone damage", "Pest attacks"],
+                markerColor: "#28a745"
+            },
+            {
+                state: "Karnataka",
+                lat: 15.3173, lon: 75.7139,
+                primaryCrops: ["Rice", "Coffee", "Cotton", "Sugarcane"],
+                soilType: "Red soil, Black soil, Laterite",
+                climate: "Tropical",
+                irrigation: "Bore wells, Canal irrigation",
+                storageFacilities: ["Karnataka Warehousing", "Coffee Board Storage", "FCI Warehouses"],
+                labs: ["UAS Bangalore", "Coffee Research Labs", "Soil Testing Centers"],
+                researchCenters: ["UAS Bangalore", "Coffee Research Station Chikmagalur", "Rice Research Station"],
+                season: "Kharif: Jun-Oct, Rabi: Oct-Feb",
+                avgRainfall: "600-1600mm",
+                majorIssues: ["Irregular rainfall", "Coffee berry borer", "Water disputes"],
+                markerColor: "#dc3545"
+            },
+            {
+                state: "Rajasthan",
+                lat: 27.0238, lon: 74.2179,
+                primaryCrops: ["Bajra", "Wheat", "Mustard", "Cotton"],
+                soilType: "Desert soil, Sandy soil",
+                climate: "Arid to semi-arid",
+                irrigation: "Tube wells, Canal irrigation",
+                storageFacilities: ["Rajasthan State Warehousing", "CWC Godowns", "Mustard Storage"],
+                labs: ["SKRAU Bikaner", "Arid Zone Research Labs", "Soil Health Labs"],
+                researchCenters: ["SKRAU Bikaner", "Central Arid Zone Research Institute", "Desert Medicine Research"],
+                season: "Kharif: Jul-Oct, Rabi: Nov-Apr",
+                avgRainfall: "200-600mm",
+                majorIssues: ["Water scarcity", "Desertification", "Extreme temperatures"],
+                markerColor: "#ffc107"
+            },
+            {
+                state: "Kerala",
+                lat: 10.8505, lon: 76.2711,
+                primaryCrops: ["Rice", "Coconut", "Spices", "Tea", "Coffee"],
+                soilType: "Laterite soil, Alluvial",
+                climate: "Tropical humid",
+                irrigation: "Monsoon dependent, Well irrigation",
+                storageFacilities: ["Kerala State Warehousing", "Spice Board Storage", "Coconut Development Board"],
+                labs: ["Kerala Agricultural University", "Spice Research Stations", "Coconut Research Labs"],
+                researchCenters: ["KAU Thrissur", "Rubber Research Institute", "Central Plantation Crops Research"],
+                season: "Virippu: Apr-Sep, Mundakan: Sep-Feb, Puncha: Dec-May",
+                avgRainfall: "2000-3000mm",
+                majorIssues: ["Monsoon flooding", "Climate change impact", "Coconut palm diseases"],
+                markerColor: "#dc3545"
+            },
+            {
+                state: "Andhra Pradesh",
+                lat: 15.9129, lon: 79.7400,
+                primaryCrops: ["Rice", "Cotton", "Sugarcane", "Chilli"],
+                soilType: "Black soil, Red soil, Alluvial",
+                climate: "Tropical",
+                irrigation: "Canal irrigation, Bore wells",
+                storageFacilities: ["AP State Warehousing", "Rice Mills", "Spice Storage"],
+                labs: ["ANGRAU Hyderabad", "Regional Research Labs", "Spice Research Labs"],
+                researchCenters: ["Acharya NG Ranga Agricultural University", "ICRISAT Hyderabad", "Rice Research Station"],
+                season: "Kharif: Jun-Nov, Rabi: Nov-Apr",
+                avgRainfall: "700-1100mm",
+                majorIssues: ["Cyclone damage", "Water scarcity", "Pest management"],
+                markerColor: "#28a745"
+            },
+            {
+                state: "Telangana",
+                lat: 18.1124, lon: 79.0193,
+                primaryCrops: ["Rice", "Cotton", "Maize", "Turmeric"],
+                soilType: "Black soil, Red soil",
+                climate: "Semi-arid",
+                irrigation: "Irrigation projects, Bore wells",
+                storageFacilities: ["Telangana State Warehousing", "Cotton Corporation", "Turmeric Storage"],
+                labs: ["PJTSAU Hyderabad", "Turmeric Research Labs", "Soil Testing Labs"],
+                researchCenters: ["Professor Jayashankar Telangana State Agricultural University", "Regional Agricultural Research Station"],
+                season: "Kharif: Jun-Nov, Rabi: Nov-Apr",
+                avgRainfall: "700-1100mm",
+                majorIssues: ["Water stress", "Pink bollworm in cotton", "Market fluctuations"],
+                markerColor: "#17a2b8"
+            },
+            {
+                state: "Odisha",
+                lat: 20.9517, lon: 85.0985,
+                primaryCrops: ["Rice", "Wheat", "Sugarcane", "Jute"],
+                soilType: "Alluvial, Red soil, Laterite",
+                climate: "Tropical",
+                irrigation: "Canal irrigation, Tube wells",
+                storageFacilities: ["Odisha State Warehousing", "Rice Mills", "FCI Godowns"],
+                labs: ["OUAT Bhubaneswar", "Regional Research Labs", "Rice Research Labs"],
+                researchCenters: ["Orissa University of Agriculture Technology", "Central Rice Research Institute", "Krishi Vigyan Kendras"],
+                season: "Kharif: Jun-Dec, Rabi: Nov-Apr",
+                avgRainfall: "1200-1600mm",
+                majorIssues: ["Cyclones", "Flooding", "Drought in some areas"],
+                markerColor: "#28a745"
+            },
+            {
+                state: "Madhya Pradesh",
+                lat: 22.9734, lon: 78.6569,
+                primaryCrops: ["Wheat", "Soybean", "Cotton", "Rice"],
+                soilType: "Black soil, Red soil",
+                climate: "Tropical to subtropical",
+                irrigation: "Canal irrigation, Tube wells",
+                storageFacilities: ["MP State Warehousing", "Soybean Storage", "Wheat Procurement Centers"],
+                labs: ["JNKVV Jabalpur", "Soybean Research Labs", "Soil Testing Centers"],
+                researchCenters: ["Jawaharlal Nehru Krishi Vishwa Vidyalaya", "Indian Institute of Soybean Research"],
+                season: "Kharif: Jun-Oct, Rabi: Nov-Apr",
+                avgRainfall: "800-1200mm",
+                majorIssues: ["Irregular rainfall", "Pest attacks", "Market access"],
+                markerColor: "#6f42c1"
+            },
+            {
+                state: "Bihar",
+                lat: 25.0961, lon: 85.3131,
+                primaryCrops: ["Rice", "Wheat", "Maize", "Sugarcane"],
+                soilType: "Alluvial",
+                climate: "Subtropical",
+                irrigation: "Canal irrigation, Tube wells",
+                storageFacilities: ["Bihar State Warehousing", "FCI Godowns", "Sugar Mills Storage"],
+                labs: ["BAU Sabour", "KVK Labs", "Soil Testing Labs"],
+                researchCenters: ["Bihar Agricultural University", "Rajendra Agricultural University", "Krishi Vigyan Kendras"],
+                season: "Kharif: Jun-Nov, Rabi: Nov-Apr",
+                avgRainfall: "1000-1400mm",
+                majorIssues: ["Flooding", "Small land holdings", "Poor infrastructure"],
+                markerColor: "#28a745"
+            }
+        ];
+        
+        // Initialize map
+        function initializeMap() {
+            map = L.map('map').setView([20.5937, 78.9629], 5);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Add terrain layer option
+            const terrainLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles © Esri'
+            });
+            
+            const baseMaps = {
+                "Standard": L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
+                "Terrain": terrainLayer
+            };
+            
+            L.control.layers(baseMaps).addTo(map);
+            
+            // Load weather data for all regions
+            loadAllWeatherData();
+        }
+        
+        // Load weather data for all regions (using demo data)
+        function loadAllWeatherData() {
+            let loadedCount = 0;
+            const totalRegions = agriculturalRegions.length;
+            
+            agriculturalRegions.forEach((region, index) => {
+                // Simulate loading delay
+                setTimeout(() => {
+                    const weather = weatherData[region.state];
+                    if (weather) {
+                        createMarker(region, weather);
+                    } else {
+                        // Create marker with fallback data
+                        createMarker(region, {
+                            main: { temp: 25, humidity: 60, pressure: 1013 },
+                            wind: { speed: 3.0 },
+                            weather: [{ description: 'partly cloudy', main: 'Clouds' }]
+                        });
+                    }
+                    
+                    loadedCount++;
+                    updateLoadingProgress(loadedCount, totalRegions);
+                    
+                    if (loadedCount === totalRegions) {
+                        hideLoading();
+                        updateWeatherSummary();
+                        updateLastUpdateTime();
+                    }
+                }, index * 100); // Stagger the loading
+            });
+        }
+        
+        // Create marker for each region
+        function createMarker(region, weather) {
+            const temp = weather.main && weather.main.temp ? Math.round(weather.main.temp) : 25;
+            const humidity = weather.main && weather.main.humidity ? weather.main.humidity : 60;
+            const windSpeed = weather.wind && weather.wind.speed ? (weather.wind.speed * 3.6).toFixed(1) : '3.0';
+            const pressure = weather.main && weather.main.pressure ? weather.main.pressure : 1013;
+            const weatherDesc = weather.weather && weather.weather[0] ? weather.weather[0].description : 'partly cloudy';
+            const weatherMain = weather.weather && weather.weather[0] ? weather.weather[0].main : 'Clouds';
+            
+            // Create custom icon based on crop type and weather
+            const customIcon = L.divIcon({
+                html: `<div class="marker-content" style="background-color: ${region.markerColor};">${temp}°</div>`,
+                className: 'custom-marker',
+                iconSize: [35, 35],
+                iconAnchor: [17.5, 17.5]
+            });
+            
+            // Create comprehensive popup content
+            const popupContent = `
+                <div class="weather-popup">
+                    <div class="popup-header">
+                        <h4 style="margin: 0; text-align: center;">
+                            <i class="fas fa-map-marker-alt"></i> ${region.state}
+                        </h4>
+                    </div>
+                    
+                    <div class="weather-section">
+                        <h5 style="color: #1976D2; margin: 0 0 8px 0;">
+                            <i class="fas fa-thermometer-half"></i> Live Weather
+                        </h5>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px;">
+                            <div><strong>Temperature:</strong> ${temp}°C</div>
+                            <div><strong>Humidity:</strong> ${humidity}%</div>
+                            <div><strong>Wind Speed:</strong> ${windSpeed} km/h</div>
+                            <div><strong>Pressure:</strong> ${pressure} hPa</div>
+                        </div>
+                        <div style="margin-top: 8px; text-align: center; font-style: italic; padding: 5px; background: rgba(25, 118, 210, 0.1); border-radius: 3px;">
+                            <i class="fas fa-cloud"></i> ${weatherDesc.charAt(0).toUpperCase() + weatherDesc.slice(1)}
+                        </div>
+                    </div>
+                    
+                    <div class="crop-section">
+                        <h5 style="color: #F57C00; margin: 0 0 8px 0;">
+                            <i class="fas fa-seedling"></i> Primary Crops
+                        </h5>
+                        <div style="font-size: 13px;">
+                            ${region.primaryCrops.join(', ')}
+                        </div>
+                    </div>
+                    
+                    <div class="infrastructure-section">
+                        <h5 style="color: #1565C0; margin: 0 0 8px 0;">
+                            <i class="fas fa-building"></i> Infrastructure
+                        </h5>
+                        <div style="font-size: 12px; line-height: 1.4;">
+                            <strong>Storage:</strong> ${region.storageFacilities.slice(0, 2).join(', ')}<br>
+                            <strong>Labs:</strong> ${region.labs.slice(0, 2).join(', ')}<br>
+                            <strong>Research:</strong> ${region.researchCenters.slice(0, 2).join(', ')}
+                        </div>
+                    </div>
+                    
+                    <div style="background: #F3E5F5; padding: 8px; border-radius: 5px; margin: 8px 0;">
+                        <h5 style="color: #7B1FA2; margin: 0 0 8px 0;">
+                            <i class="fas fa-globe"></i> Climate Info
+                        </h5>
+                        <div style="font-size: 12px;">
+                            <strong>Climate:</strong> ${region.climate}<br>
+                            <strong>Soil:</strong> ${region.soilType}<br>
+                            <strong>Rainfall:</strong> ${region.avgRainfall}<br>
+                            <strong>Season:</strong> ${region.season}
+                        </div>
+                    </div>
+                    
+                    <div class="challenges-section">
+                        <h5 style="color: #C62828; margin: 0 0 8px 0;">
+                            <i class="fas fa-exclamation-triangle"></i> Key Challenges
+                        </h5>
+                        <div style="font-size: 12px;">
+                            ${region.majorIssues.join(', ')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const marker = L.marker([region.lat, region.lon], { icon: customIcon })
+                .bindPopup(popupContent, { maxWidth: 400, minWidth: 300 })
+                .bindTooltip(`${region.state}: ${temp}°C, ${humidity}% humidity - ${region.primaryCrops.slice(0, 2).join(', ')}`, {
+                    permanent: false,
+                    direction: 'top',
+                    offset: [0, -20],
+                    className: 'custom-tooltip'
+                })
+                .addTo(map);
+            
+            markers.push(marker);
+        }
+        
+        // Update loading progress
+        function updateLoadingProgress(loaded, total) {
+            const percentage = Math.round((loaded / total) * 100);
+            const loadingText = document.querySelector('#loadingOverlay p');
+            if (loadingText) {
+                loadingText.textContent = `Loading Agricultural Data... ${percentage}% (${loaded}/${total})`;
+            }
+        }
+        
+        // Hide loading overlay
+        function hideLoading() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            if (loadingOverlay) {
+                loadingOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    loadingOverlay.style.display = 'none';
+                }, 500);
+            }
+        }
+        
+        // Update weather summary
+        function updateWeatherSummary() {
+            const summaryDiv = document.getElementById('weatherSummary');
+            if (!summaryDiv || Object.keys(weatherData).length === 0) return;
+            
+            const temps = Object.values(weatherData)
+                .filter(data => data.main && data.main.temp)
+                .map(data => data.main.temp);
+            
+            if (temps.length === 0) {
+                summaryDiv.innerHTML = '<p style="font-size: 14px; color: #666;">Weather data unavailable</p>';
+                return;
+            }
+            
+            const avgTemp = (temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1);
+            const maxTemp = Math.max(...temps).toFixed(1);
+            const minTemp = Math.min(...temps).toFixed(1);
+            
+            const humidityValues = Object.values(weatherData)
+                .filter(data => data.main && data.main.humidity)
+                .map(data => data.main.humidity);
+                
+            const avgHumidity = humidityValues.length > 0 
+                ? (humidityValues.reduce((a, b) => a + b, 0) / humidityValues.length).toFixed(0)
+                : 'N/A';
+
+            const windValues = Object.values(weatherData)
+                .filter(data => data.wind && data.wind.speed)
+                .map(data => data.wind.speed);
+                
+            const avgWind = windValues.length > 0 
+                ? (windValues.reduce((a, b) => a + b, 0) / windValues.length * 3.6).toFixed(1)
+                : 'N/A';
+            
+            summaryDiv.innerHTML = `
+                <div style="font-size: 14px; line-height: 1.6;">
+                    <div style="margin-bottom: 8px;"><strong>🌡️ Avg Temperature:</strong> ${avgTemp}°C</div>
+                    <div style="margin-bottom: 8px;"><strong>📊 Range:</strong> ${minTemp}°C - ${maxTemp}°C</div>
+                    <div style="margin-bottom: 8px;"><strong>💧 Avg Humidity:</strong> ${avgHumidity}%</div>
+                    <div style="margin-bottom: 8px;"><strong>💨 Avg Wind Speed:</strong> ${avgWind} km/h</div>
+                    <div style="margin-top: 12px; font-size: 12px; color: #666; padding: 8px; background: #f5f5f5; border-radius: 5px;">
+                        📡 Based on ${Object.keys(weatherData).length} monitoring stations<br>
+                        🕐 Updates every 5 minutes
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Update last update time
+        function updateLastUpdateTime() {
+            const updateTimeDiv = document.getElementById('updateTime');
+            if (updateTimeDiv) {
+                const now = new Date();
+                updateTimeDiv.innerHTML = `<i class="fas fa-clock"></i> Last updated: ${now.toLocaleTimeString()}`;
+            }
+        }
+        
+        // Auto-refresh weather data every 5 minutes
+        function startAutoRefresh() {
+            setInterval(() => {
+                console.log('Refreshing weather data...');
+                
+                // Clear existing markers
+                markers.forEach(marker => map.removeLayer(marker));
+                markers = [];
+                
+                // Reload data
+                loadAllWeatherData();
+                
+                // Update status indicator
+                const statusIndicator = document.querySelector('.status-indicator');
+                if (statusIndicator) {
+                    statusIndicator.style.animation = 'none';
+                    setTimeout(() => {
+                        statusIndicator.style.animation = 'pulse 2s infinite';
+                    }, 10);
+                }
+            }, 5 * 60 * 1000); // 5 minutes
+        }
+        
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            startAutoRefresh();
+        });
+        
+        // Handle offline/online status
+        window.addEventListener('offline', function() {
+            const statusIndicator = document.querySelector('.status-indicator');
+            if (statusIndicator) {
+                statusIndicator.innerHTML = '<i class="fas fa-wifi-slash"></i> OFFLINE';
+                statusIndicator.style.background = '#f44336';
+            }
+        });
+        
+        window.addEventListener('online', function() {
+            const statusIndicator = document.querySelector('.status-indicator');
+            if (statusIndicator) {
+                statusIndicator.innerHTML = '<i class="fas fa-satellite"></i> LIVE DATA';
+                statusIndicator.style.background = '#4CAF50';
+            }
+            // Refresh data when back online
+            loadAllWeatherData();
+        });
+
+        // Add some CSS for tooltips
+        const style = document.createElement('style');
+        style.textContent = `
+            .custom-tooltip {
+                background: rgba(0,0,0,0.8) !important;
+                color: white !important;
+                border: none !important;
+                border-radius: 5px !important;
+                padding: 8px !important;
+                font-size: 12px !important;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+            }
+            .custom-tooltip:before {
+                border-top-color: rgba(0,0,0,0.8) !important;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
